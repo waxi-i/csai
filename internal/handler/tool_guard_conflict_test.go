@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/toolguard"
+	"csai/internal/config"
+	"csai/internal/toolguard"
 
 	"github.com/gin-gonic/gin"
 )

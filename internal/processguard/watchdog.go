@@ -10,8 +10,8 @@ import (
 	"time"
 )
 
-const guardianArg = "--cyberstrike-internal-process-guardian"
-const childArg = "--cyberstrike-internal-process-child"
+const guardianArg = "--csai-internal-process-guardian"
+const childArg = "--csai-internal-process-child"
 
 type watchRequest struct {
 	Op      string

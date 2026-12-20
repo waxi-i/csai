@@ -6,9 +6,9 @@ import (
 	"os"
 	"time"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/logger"
-	"cyberstrike-ai/internal/mcp"
+	"csai/internal/config"
+	"csai/internal/logger"
+	"csai/internal/mcp"
 )
 
 func main() {

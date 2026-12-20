@@ -1,7 +1,7 @@
 package openai
 
 import (
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 	"fmt"
 	"net/http"
 	"net/url"

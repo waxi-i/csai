@@ -7,7 +7,7 @@ import (
 	"strconv"
 	"strings"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 )
 
 // reasoningToolChoiceCompatRoundTripper strips thinking/reasoning fields from

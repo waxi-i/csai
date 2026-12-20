@@ -3,10 +3,10 @@ package app
 import (
 	"context"
 
-	"cyberstrike-ai/internal/c2"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/handler"
+	"csai/internal/c2"
+	"csai/internal/config"
+	"csai/internal/database"
+	"csai/internal/handler"
 
 	"go.uber.org/zap"
 )

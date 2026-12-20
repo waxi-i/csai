@@ -6,8 +6,8 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/modelmeta"
+	"csai/internal/config"
+	"csai/internal/modelmeta"
 
 	"github.com/gin-gonic/gin"
 	"gopkg.in/yaml.v3"

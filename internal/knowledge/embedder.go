@@ -8,7 +8,7 @@ import (
 	"sync"
 	"time"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 
 	"go.uber.org/zap"
 	"golang.org/x/time/rate"
@@ -232,7 +232,7 @@ func (w *floatEmbedder) EmbedStrings(ctx context.Context, texts []string, opts .
 }
 
 func (w *floatEmbedder) GetType() string {
-	return "CyberStrikeKnowledgeEmbedder"
+	return "CsaiKnowledgeEmbedder"
 }
 
 func (w *floatEmbedder) IsCallbacksEnabled() bool {

@@ -5,8 +5,8 @@ import (
 	"regexp"
 	"strings"
 
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/project"
+	"csai/internal/database"
+	"csai/internal/project"
 
 	"github.com/google/uuid"
 )

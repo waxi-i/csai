@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"cyberstrike-ai/internal/mcp"
+	"csai/internal/mcp"
 	"go.uber.org/zap"
 )
 

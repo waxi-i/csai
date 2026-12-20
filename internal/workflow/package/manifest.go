@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	PackageFormat = "cyberstrikeai.workflow-package"
+	PackageFormat = "csai.workflow-package"
 	FormatVersion = "1.0"
 )
 

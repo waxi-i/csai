@@ -3,7 +3,7 @@ package agentfinalizer
 import (
 	"testing"
 
-	"cyberstrike-ai/internal/multiagent"
+	"csai/internal/multiagent"
 )
 
 func TestRuntimeIterationLimitCannotBecomeCompleted(t *testing.T) {

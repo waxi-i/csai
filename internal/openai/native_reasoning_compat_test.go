@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 )
 
 func TestNativeReasoningActualModelAndToolChoice(t *testing.T) {

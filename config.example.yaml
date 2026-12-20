@@ -1,5 +1,5 @@
 # ============================================
-# CyberStrikeAI 配置文件
+# CSAI 配置文件
 # ============================================
 # 本配置文件支持通过 Web 界面进行可视化配置
 # 点击右上角"设置"按钮即可修改配置
@@ -19,6 +19,11 @@ server:
   # 其他可信 Web 集成的精确 Origin。Chromium 浏览器插件会自动识别，无需配置；不要使用通配符。
   # cors_allowed_origins:
   #   - https://trusted-integration.example
+  # 可信反向代理的 IP/CIDR；只有来自这些地址的 X-Forwarded-For 才被用于限速与审计。
+  # 默认为空 = 不信任任何代理（防止伪造 X-Forwarded-For 绕过登录限速）。经 Nginx/Caddy 转发时请填写，例如：
+  # trusted_proxies:
+  #   - 127.0.0.1
+  #   - 172.16.0.0/12
   # --- 可选：HTTPS + HTTP/2（缓解浏览器对同源 HTTP/1.1 的并发连接数限制，多路 Deep 流式更稳）---
   # 启用 TLS 的条件（满足其一即可）：tls_enabled: true，或 tls_auto_self_sign: true，或同时配置了 tls_cert_path + tls_key_path。
   # 启用后请用 https://127.0.0.1:<本端口>/ 访问；若仍用 http:// 访问同端口，将自动 308 跳转到 HTTPS（可用 tls_http_redirect: false 关闭）。
@@ -114,7 +119,7 @@ ai:
       # headers:
       #   X-Api-Key: ${OPENCODE_API_KEY}
       #   x-opencode-session: "%session_id%" # 自动替换为当前对话 ID
-      #   X-Client-Name: cyberstrike-ai
+      #   X-Client-Name: csai
       #   HTTP-Referer: https://example.com
       # 配置自定义头时，仅允许同源重定向，跨主机、端口或协议的重定向会被拒绝。
       # HITL 审计仅在未显式配置 provider/base_url/api_key 时继承主渠道 headers；
@@ -236,7 +241,7 @@ hitl:
   # audit_agent_prompt_review_edit: |  # 审查编辑模式；留空使用内置默认
 
   audit_agent_prompt: |-
-    你是 CyberStrikeAI 人机协同审计 Agent。审查 Agent 即将执行的工具调用是否会对系统造成实质性损害。
+    你是 CSAI 人机协同审计 Agent。审查 Agent 即将执行的工具调用是否会对系统造成实质性损害。
 
     你会收到 JSON，包含 hitlMode、toolName、arguments/argumentsObj、userMessage、thinking、reasoningChain、planning 等字段。
 
@@ -286,7 +291,7 @@ hitl:
     仅输出一行 JSON，不要 markdown 代码块：
     {"decision":"approve"|"reject","comment":"实际操作：...；成功后的后果：...；命中规则：..."}
   audit_agent_prompt_review_edit: |-
-    你是 CyberStrikeAI 人机协同审计 Agent。审查 Agent 即将执行的工具调用是否会对系统造成实质性损害。
+    你是 CSAI 人机协同审计 Agent。审查 Agent 即将执行的工具调用是否会对系统造成实质性损害。
 
     你会收到 JSON，包含 hitlMode、toolName、arguments/argumentsObj、userMessage、thinking、reasoningChain、planning 等字段。
 
@@ -487,7 +492,7 @@ knowledge:
 # ============================================
 # 机器人配置（企业微信、钉钉、飞书）
 # ============================================
-# 用于在手机端通过企业微信/钉钉/飞书与 CyberStrikeAI 对话，无需部署在服务器上也可使用
+# 用于在手机端通过企业微信/钉钉/飞书与 CSAI 对话，无需部署在服务器上也可使用
 # 在系统设置 -> 机器人设置 中可配置
 robots:
   wechat: # 微信 iLink（个人微信 ClawBot，扫码绑定）
@@ -502,7 +507,7 @@ robots:
     ilink_user_id: ""
     base_url: https://ilinkai.weixin.qq.com
     bot_type: "3"
-    bot_agent: CyberStrikeAI/1.0
+    bot_agent: CSAI/1.0
   wecom: # 企业微信
     enabled: false
     auth:
@@ -558,7 +563,7 @@ robots:
 # ============================================
 
 # 技能包目录：每个子目录仅标准 SKILL.md（Agent Skills：front matter 仅 name、description）+ 可选附属文件；无 SKILL.yaml
-# 示例：skills/cyberstrike-pi-demo/
+# 示例：skills/csai-pi-demo/
 skills_dir: skills # Skills配置文件目录（相对于配置文件所在目录）
 # ============================================
 # 多代理子 Agent（Markdown，唯一维护处）
@@ -593,9 +598,9 @@ project:
 # 一键更新（可选）
 # ============================================
 # 更新源：一个仓库地址，更新跟随该仓库自己的默认分支；不配置时就是官方仓库
-# （https://github.com/AIPentest/CyberStrikeAI.git）。GitHub 访问不畅时可在这里填镜像地址，
+# （https://github.com/waxi-i/csai.git）。GitHub 访问不畅时可在这里填镜像地址，
 # 想跟随自己的二开也只改这一处；控制台「系统设置 → 一键更新」页可以直接填写保存。
 # 非 git 目录（解压/打包安装）不需要配置，也能在控制台「一键更新」页执行「接入更新源」，
 # 把目录变成跟踪该仓库的 git 工作树，此后按正常安装一键更新。
 # update:
-#   repo: https://github.com/AIPentest/CyberStrikeAI.git  # 一个仓库地址；留空/不写 = 官方仓库
+#   repo: https://github.com/waxi-i/csai.git  # 一个仓库地址；留空/不写 = 官方仓库

@@ -11,10 +11,10 @@ import (
 	"testing"
 	"time"
 
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/security"
-	workflowrunner "cyberstrike-ai/internal/workflow"
-	workflowpkg "cyberstrike-ai/internal/workflow/package"
+	"csai/internal/database"
+	"csai/internal/security"
+	workflowrunner "csai/internal/workflow"
+	workflowpkg "csai/internal/workflow/package"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"

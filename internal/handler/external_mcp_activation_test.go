@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 )
 
 func TestMCPEditPreservesStoppedState(t *testing.T) {

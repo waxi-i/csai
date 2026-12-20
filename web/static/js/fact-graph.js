@@ -814,5 +814,5 @@
         resolveGraphNodeType,
     };
 
-    document.addEventListener('cyberstrike-themechange', refreshTheme);
+    document.addEventListener('csai-themechange', refreshTheme);
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -7,7 +7,7 @@ import (
 	"io"
 	"time"
 
-	"cyberstrike-ai/internal/database"
+	"csai/internal/database"
 )
 
 type restartSession struct {

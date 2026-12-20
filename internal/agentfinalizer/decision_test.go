@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/multiagent"
+	"csai/internal/database"
+	"csai/internal/mcp"
+	"csai/internal/multiagent"
 
 	"go.uber.org/zap"
 )

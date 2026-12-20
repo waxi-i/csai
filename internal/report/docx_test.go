@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"cyberstrike-ai/internal/database"
+	"csai/internal/database"
 )
 
 func TestWordReportEscapesEvidenceAndHonorsSections(t *testing.T) {

@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/mcp"
+	"csai/internal/config"
+	"csai/internal/mcp"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"

@@ -109,8 +109,8 @@ let isComposing = false;
 let compositionEndTimer = null;
 
 // 输入框草稿保存相关
-const DRAFT_STORAGE_KEY = 'cyberstrike-chat-draft';
-const RECENT_CONVERSATIONS_EXPANDED_KEY = 'cyberstrike-chat-recent-conversations-expanded';
+const DRAFT_STORAGE_KEY = 'csai-chat-draft';
+const RECENT_CONVERSATIONS_EXPANDED_KEY = 'csai-chat-recent-conversations-expanded';
 let draftSaveTimer = null;
 const DRAFT_SAVE_DELAY = 500; // 500ms防抖延迟
 
@@ -130,11 +130,11 @@ let chatAttachments = [];
 let chatAttachmentSeq = 0;
 
 // 对话模式：single = Pi ADK 单代理（/api/agent/stream）；deep / plan_execute / supervisor = Pi 多代理（/api/multi-agent/stream，请求体 orchestration）
-const AGENT_MODE_STORAGE_KEY = 'cyberstrike-chat-agent-mode';
-const AGENT_MODE_CONVERSATION_STORAGE_PREFIX = 'cyberstrike-chat-agent-mode:conversation';
-const AI_CHANNEL_STORAGE_KEY = 'cyberstrike-chat-ai-channel';
-const REASONING_MODE_LS = 'cyberstrike-chat-reasoning-mode';
-const REASONING_EFFORT_LS = 'cyberstrike-chat-reasoning-effort';
+const AGENT_MODE_STORAGE_KEY = 'csai-chat-agent-mode';
+const AGENT_MODE_CONVERSATION_STORAGE_PREFIX = 'csai-chat-agent-mode:conversation';
+const AI_CHANNEL_STORAGE_KEY = 'csai-chat-ai-channel';
+const REASONING_MODE_LS = 'csai-chat-reasoning-mode';
+const REASONING_EFFORT_LS = 'csai-chat-reasoning-effort';
 const CHAT_AI_CHANNEL_SUMMARY_NAME_MAX = 10;
 const CHAT_AGENT_MODE_SINGLE = 'single';
 const CHAT_AGENT_MULTI_MODES = ['deep', 'plan_execute', 'supervisor'];
@@ -154,7 +154,7 @@ const CHAT_SYSTEM_MODEL_CACHE_TTL_MS = 5 * 60 * 1000;
 const chatSystemModelCache = new Map();
 
 // 人机协同（HITL）会话级配置
-const HITL_STORAGE_PREFIX = 'cyberstrike-chat-hitl';
+const HITL_STORAGE_PREFIX = 'csai-chat-hitl';
 const HITL_MODE_OFF = 'off';
 const HITL_MODE_APPROVAL = 'approval';
 const HITL_MODE_REVIEW_EDIT = 'review_edit';
@@ -2314,8 +2314,8 @@ async function sendMessage(options = {}) {
     const displayMessage = hasAttachments
         ? message + '\n' + chatAttachments.map(a => '📎 ' + a.fileName).join('\n')
         : message;
-    if (window.CyberStrikeChatScroll) {
-        window.CyberStrikeChatScroll.onUserSendMessage();
+    if (window.CsaiChatScroll) {
+        window.CsaiChatScroll.onUserSendMessage();
     }
     addMessage('user', displayMessage, null, null, null, { scroll: 'none' });
     if (currentConversationId) {
@@ -2394,9 +2394,9 @@ async function sendMessage(options = {}) {
 
     // 创建进度消息容器（使用详细的进度展示）
     const progressId = addProgressMessage();
-    if (window.CyberStrikeChatScroll) {
-        window.CyberStrikeChatScroll.markProgressStreaming(true, progressId);
-        window.CyberStrikeChatScroll.onUserSendMessage();
+    if (window.CsaiChatScroll) {
+        window.CsaiChatScroll.markProgressStreaming(true, progressId);
+        window.CsaiChatScroll.onUserSendMessage();
     }
     const progressElement = document.getElementById(progressId);
     registerProgressTask(progressId, streamConversationId);
@@ -2537,8 +2537,8 @@ async function sendMessage(options = {}) {
             }
         } finally {
             const clearedOwnedStream = clearLiveChatStreamIfOwned(liveStreamState);
-            if (clearedOwnedStream && !liveStreamState.detached && window.CyberStrikeChatScroll) {
-                window.CyberStrikeChatScroll.onStreamEnd();
+            if (clearedOwnedStream && !liveStreamState.detached && window.CsaiChatScroll) {
+                window.CsaiChatScroll.onStreamEnd();
             }
         }
 
@@ -3685,8 +3685,8 @@ function addMessage(role, content, mcpExecutionIds = null, progressId = null, cr
         messageDiv.setAttribute('data-system-ready-message', '1');
     }
     messagesDiv.appendChild(messageDiv);
-    if (window.CyberStrikeChatScroll) {
-        window.CyberStrikeChatScroll.applyMessageScroll(options);
+    if (window.CsaiChatScroll) {
+        window.CsaiChatScroll.applyMessageScroll(options);
     } else {
         messagesDiv.scrollTop = messagesDiv.scrollHeight;
     }
@@ -3903,14 +3903,14 @@ function hasModelOutputRecoveryMarker(value) {
     let obj = value;
     if (typeof obj === 'string') {
         const text = obj.trim();
-        if (!text || text.indexOf('_cyberstrike_model_output_recovery') === -1) return false;
+        if (!text || text.indexOf('_csai_model_output_recovery') === -1) return false;
         try {
             obj = JSON.parse(text);
         } catch (e) {
             return false;
         }
     }
-    return !!(obj && typeof obj === 'object' && obj._cyberstrike_model_output_recovery);
+    return !!(obj && typeof obj === 'object' && obj._csai_model_output_recovery);
 }
 
 function isModelOutputRecoveryToolCallDetail(detail) {
@@ -6632,8 +6632,8 @@ async function loadConversation(conversationId) {
                 });
             }
 
-            if (window.CyberStrikeChatScroll) {
-                window.CyberStrikeChatScroll.forceScrollToBottom();
+            if (window.CsaiChatScroll) {
+                window.CsaiChatScroll.forceScrollToBottom();
             } else {
                 messagesDiv.scrollTop = messagesDiv.scrollHeight;
             }
@@ -6654,15 +6654,15 @@ async function loadConversation(conversationId) {
                 return;
             }
             if (
-                window.CyberStrikeChatScroll &&
-                typeof window.CyberStrikeChatScroll.settleConversationRestoreToBottom === 'function'
+                window.CsaiChatScroll &&
+                typeof window.CsaiChatScroll.settleConversationRestoreToBottom === 'function'
             ) {
-                window.CyberStrikeChatScroll.settleConversationRestoreToBottom(30);
+                window.CsaiChatScroll.settleConversationRestoreToBottom(30);
             }
         } else {
             renderChatWelcomeEmptyState();
-            if (window.CyberStrikeChatScroll) {
-                window.CyberStrikeChatScroll.forceScrollToBottom();
+            if (window.CsaiChatScroll) {
+                window.CsaiChatScroll.forceScrollToBottom();
             } else {
                 messagesDiv.scrollTop = messagesDiv.scrollHeight;
             }
@@ -6956,7 +6956,7 @@ function resetAttackChainContext() {
         attackChainCytoscape = null;
     }
     window.attackChainOriginalData = null;
-    if (window.CyberStrikeAttackChainContext) window.CyberStrikeAttackChainContext.clear();
+    if (window.CsaiAttackChainContext) window.CsaiAttackChainContext.clear();
 }
 
 function renderAttackChainError(container, message) {
@@ -7140,7 +7140,7 @@ function renderAttackChain(chainData) {
         attackChainCytoscape = null;
     }
     window.attackChainOriginalData = chainData;
-    if (window.CyberStrikeAttackChainContext) window.CyberStrikeAttackChainContext.render(chainData);
+    if (window.CsaiAttackChainContext) window.CsaiAttackChainContext.render(chainData);
     const container = document.getElementById('attack-chain-container');
     if (!container) {
         return;
@@ -9007,7 +9007,7 @@ function _acBuildSvgString() {
     parts.push(`<line x1="${OUTER_PAD + 40}" y1="${fY + 16}" x2="${OUTER_PAD + contentW - 40}" y2="${fY + 16}" stroke="rgba(15,23,42,0.06)" stroke-width="1"/>`);
     // 左侧品牌
     parts.push(`<circle cx="${OUTER_PAD + 44}" cy="${fY + 34}" r="5" fill="url(#ac-brand)"/>`);
-    parts.push(`<text x="${OUTER_PAD + 56}" y="${fY + 38}" font-size="11.5" font-weight="600" fill="#64748B">CyberStrikeAI <tspan fill="#94A3B8" font-weight="500">· Attack Chain Visualization Report</tspan></text>`);
+    parts.push(`<text x="${OUTER_PAD + 56}" y="${fY + 38}" font-size="11.5" font-weight="600" fill="#64748B">CSAI <tspan fill="#94A3B8" font-weight="500">· Attack Chain Visualization Report</tspan></text>`);
     // 右侧时间戳
     parts.push(`<text x="${OUTER_PAD + contentW - 40}" y="${fY + 38}" font-size="11.5" font-weight="500" fill="#94A3B8" text-anchor="end">${_acEscapeXml(ts)}</text>`);
 
@@ -9127,9 +9127,9 @@ let contextMenuConversationId = null;
 let contextMenuConversationTitle = '';
 let conversationsListLoadSeq = 0; // 对话列表加载序号，避免并发请求导致重复渲染
 let conversationsListNavigateGen = 0; // 用户主动翻页代数，防止后台刷新覆盖翻页结果
-const CONVERSATIONS_PAGE_SIZE_KEY = 'cyberstrike.conversations_page_size';
-const CONVERSATIONS_SORT_KEY = 'cyberstrike.conversations_sort_by';
-const CONVERSATIONS_PROJECT_FILTER_KEY = 'cyberstrike.conversations_project_filter';
+const CONVERSATIONS_PAGE_SIZE_KEY = 'csai.conversations_page_size';
+const CONVERSATIONS_SORT_KEY = 'csai.conversations_sort_by';
+const CONVERSATIONS_PROJECT_FILTER_KEY = 'csai.conversations_project_filter';
 const CONVERSATION_PROJECT_FILTER_NONE = '__none__';
 const CONVERSATION_PROJECT_FILTER_SELECT_ID = 'conversation-project-filter';
 const CONVERSATION_PROJECT_FILTER_CARET = '<svg class="conversation-project-filter-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -11200,8 +11200,8 @@ function refreshChatPanelI18n() {
                 window.syncMcpToolsToggleButton(msgEl);
             }
         });
-        if (window.CyberStrikeChatScroll && typeof window.CyberStrikeChatScroll.refreshTurnRail === 'function') {
-            window.CyberStrikeChatScroll.refreshTurnRail();
+        if (window.CsaiChatScroll && typeof window.CsaiChatScroll.refreshTurnRail === 'function') {
+            window.CsaiChatScroll.refreshTurnRail();
         }
     }
 

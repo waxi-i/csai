@@ -12,15 +12,15 @@ import (
 	"sync/atomic"
 	"time"
 
-	"cyberstrike-ai/internal/agent"
-	"cyberstrike-ai/internal/agentruntime"
-	"cyberstrike-ai/internal/agents"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/mcp/builtin"
-	"cyberstrike-ai/internal/project"
-	"cyberstrike-ai/internal/reasoning"
-	"cyberstrike-ai/internal/tooloutput"
+	"csai/internal/agent"
+	"csai/internal/agentruntime"
+	"csai/internal/agents"
+	"csai/internal/config"
+	"csai/internal/database"
+	"csai/internal/mcp/builtin"
+	"csai/internal/project"
+	"csai/internal/reasoning"
+	"csai/internal/tooloutput"
 
 	"github.com/google/uuid"
 	"go.uber.org/zap"
@@ -366,7 +366,7 @@ func (r *piRun) run(ctx context.Context, message string) (*RunResult, error) {
 		if !allowed[call.Name] && !extraNames[call.Name] {
 			return agentruntime.ToolResult{}, fmt.Errorf("tool not allowed: %s", call.Name)
 		}
-		if _, marked := call.Arguments[modelOutputRecoveryKey]; marked {
+		if hasModelOutputRecoveryMarker(call.Arguments) {
 			return agentruntime.ToolResult{}, fmt.Errorf("legacy model-output recovery markers cannot be executed")
 		}
 		if localToolPermissionDenied(callCtx, call.Name) {

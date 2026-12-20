@@ -13,11 +13,11 @@ import (
 	"sync"
 	"time"
 
-	"cyberstrike-ai/internal/c2"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/mcp/builtin"
-	"cyberstrike-ai/internal/openai"
+	"csai/internal/c2"
+	"csai/internal/config"
+	"csai/internal/mcp"
+	"csai/internal/mcp/builtin"
+	"csai/internal/openai"
 
 	"go.uber.org/zap"
 )

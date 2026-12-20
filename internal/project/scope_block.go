@@ -5,15 +5,58 @@ import (
 	"fmt"
 	"strings"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
+	"csai/internal/config"
+	"csai/internal/database"
 )
+
+// ScopeConstraint is a scope rule carried in scope_json; kind "deny" is always
+// enforced by the target scope guard, "allow" (human origin) feeds the allowlist.
+type ScopeConstraint struct {
+	Kind   string `json:"kind"`
+	Text   string `json:"text"`
+	Origin string `json:"origin"`
+}
 
 // projectScopePayload 解析 projects.scope_json（约定字段，可扩展）。
 type projectScopePayload struct {
-	Targets []string `json:"targets"`
-	Exclude []string `json:"exclude"`
-	Notes   string   `json:"notes"`
+	Targets       []string          `json:"targets"`
+	Exclude       []string          `json:"exclude"`
+	Notes         string            `json:"notes"`
+	Constraints   []ScopeConstraint `json:"constraints"`
+	StrictTargets bool              `json:"strict_targets,omitempty"`
+}
+
+// IsNoopScopeEntry reports whether a scope entry is a placeholder with no meaning.
+func IsNoopScopeEntry(raw string) bool {
+	s := strings.ToLower(strings.TrimSpace(raw))
+	switch s {
+	case "", "none", "n/a", "na", "null", "nil", "-", "—", "无", "暂无":
+		return true
+	default:
+		return false
+	}
+}
+
+// FilterScopeEntries trims and deduplicates targets/exclude entries while dropping no-op placeholders.
+func FilterScopeEntries(items []string) []string {
+	if len(items) == 0 {
+		return nil
+	}
+	out := make([]string, 0, len(items))
+	seen := make(map[string]bool, len(items))
+	for _, item := range items {
+		trimmed := strings.TrimSpace(item)
+		if IsNoopScopeEntry(trimmed) {
+			continue
+		}
+		key := strings.ToLower(trimmed)
+		if seen[key] {
+			continue
+		}
+		seen[key] = true
+		out = append(out, trimmed)
+	}
+	return out
 }
 
 // BuildScopeBlock 将项目 scope_json 格式化为 Agent 可读的授权范围块。

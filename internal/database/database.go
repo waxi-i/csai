@@ -152,10 +152,16 @@ func NewDB(dbPath string, logger *zap.Logger) (*DB, error) {
 	}
 	// Keep conversation-scoped artifacts near database files, so cleanup can follow conversation lifecycle.
 	baseDir := filepath.Join(filepath.Dir(dbPath), "conversation_artifacts")
-	if mkErr := os.MkdirAll(baseDir, 0o755); mkErr == nil {
+	if mkErr := os.MkdirAll(baseDir, 0o700); mkErr == nil {
 		database.conversationArtifactsDir = baseDir
 	} else if logger != nil {
 		logger.Warn("创建 conversation artifacts 目录失败", zap.String("dir", baseDir), zap.Error(mkErr))
+	}
+	// The store holds session hashes, API keys and credentials: owner-only access.
+	if st, statErr := os.Stat(dbPath); statErr == nil && st.Mode().Perm()&0o077 != 0 {
+		if chmodErr := os.Chmod(dbPath, 0o600); chmodErr != nil && logger != nil {
+			logger.Warn("收紧数据库文件权限失败", zap.String("path", dbPath), zap.Error(chmodErr))
+		}
 	}
 
 	// 初始化表

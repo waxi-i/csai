@@ -2,8 +2,8 @@ package handler
 
 import (
 	"context"
-	"cyberstrike-ai/internal/config"
-	workflowrunner "cyberstrike-ai/internal/workflow"
+	"csai/internal/config"
+	workflowrunner "csai/internal/workflow"
 	"errors"
 	"github.com/gin-gonic/gin"
 	"net/http"

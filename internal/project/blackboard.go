@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
+	"csai/internal/config"
+	"csai/internal/database"
 )
 
 // AppendSystemPromptBlock 将附加块追加到 system prompt。

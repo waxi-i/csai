@@ -2,7 +2,7 @@ package multiagent
 
 import (
 	"context"
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 	"errors"
 	"math/rand/v2"
 	"strings"
@@ -10,7 +10,24 @@ import (
 )
 
 const defaultRunRetryMaxBackoff = 30 * time.Second
-const modelOutputRecoveryKey = "_cyberstrike_model_output_recovery"
+const modelOutputRecoveryKey = "_csai_model_output_recovery"
+
+// legacyModelOutputRecoveryKey is the pre-rename spelling still present in
+// sessions persisted by older builds.
+const legacyModelOutputRecoveryKey = "_cyberstrike_model_output_recovery"
+
+// hasModelOutputRecoveryMarker reports whether a tool call carries the
+// model-output recovery marker under its current or legacy key.
+func hasModelOutputRecoveryMarker(args map[string]any) bool {
+	if args == nil {
+		return false
+	}
+	_, marked := args[modelOutputRecoveryKey]
+	if !marked {
+		_, marked = args[legacyModelOutputRecoveryKey]
+	}
+	return marked
+}
 
 func transientRetryBackoff(attempt int, maxBackoff time.Duration) time.Duration {
 	if attempt < 0 {

@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"cyberstrike-ai/internal/authctx"
-	"cyberstrike-ai/internal/runlease"
+	"csai/internal/authctx"
+	"csai/internal/runlease"
 
 	"github.com/google/uuid"
 	"go.uber.org/zap"

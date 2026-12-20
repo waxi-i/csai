@@ -84,7 +84,7 @@ function createScrollRuntime() {
     };
     vm.runInNewContext(scroll, context);
     return {
-        api: window.CyberStrikeChatScroll,
+        api: window.CsaiChatScroll,
         chatEl,
         returnLatest,
         listeners,

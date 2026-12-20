@@ -3,7 +3,7 @@ package update
 import (
 	"context"
 	"crypto/sha256"
-	"cyberstrike-ai/internal/agentruntime"
+	"csai/internal/agentruntime"
 	"debug/buildinfo"
 	"encoding/hex"
 	"fmt"

@@ -3,9 +3,9 @@ package agentfinalizer
 import (
 	"strings"
 
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/multiagent"
+	"csai/internal/database"
+	"csai/internal/mcp"
+	"csai/internal/multiagent"
 )
 
 const (

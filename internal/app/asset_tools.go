@@ -8,10 +8,10 @@ import (
 	"strings"
 	"time"
 
-	"cyberstrike-ai/internal/authctx"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/mcp/builtin"
+	"csai/internal/authctx"
+	"csai/internal/database"
+	"csai/internal/mcp"
+	"csai/internal/mcp/builtin"
 
 	"go.uber.org/zap"
 )

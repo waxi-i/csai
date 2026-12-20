@@ -28,8 +28,8 @@ skills/.eino/
 skills/.pi/
 
 # Build outputs
-cyberstrike-ai
-cyberstrike-ai.exe
+csai
+csai.exe
 *.test
 bin/
 dist/
@@ -50,7 +50,7 @@ coverage.html
 .update-state.json.tmp
 .update-build-pending
 .update-build-pending.tmp
-cyberstrike-ai.prev
+csai.prev
 
 # Logs and temporary files
 /log/
@@ -79,3 +79,6 @@ Thumbs.db
 desktop.ini
 .idea/
 .vscode/
+
+# Burp extension: user-provided compile dependency (see build.sh)
+plugins/burp-suite/csai-burp-extension/lib/

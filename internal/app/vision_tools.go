@@ -1,9 +1,9 @@
 package app
 
 import (
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/vision"
+	"csai/internal/config"
+	"csai/internal/mcp"
+	"csai/internal/vision"
 
 	"go.uber.org/zap"
 )

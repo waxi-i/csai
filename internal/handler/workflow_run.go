@@ -6,11 +6,11 @@ import (
 	"strings"
 	"time"
 
-	"cyberstrike-ai/internal/agent"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/security"
-	workflowrunner "cyberstrike-ai/internal/workflow"
+	"csai/internal/agent"
+	"csai/internal/config"
+	"csai/internal/database"
+	"csai/internal/security"
+	workflowrunner "csai/internal/workflow"
 
 	"github.com/gin-gonic/gin"
 )

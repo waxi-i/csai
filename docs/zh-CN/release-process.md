@@ -1,6 +1,6 @@
 # 发布流程
 
-本文用于维护者或部署者发布、升级和回滚 CyberStrikeAI。
+本文用于维护者或部署者发布、升级和回滚 CSAI。
 
 ## 版本准备
 
@@ -26,7 +26,7 @@ go test ./internal/...
 ```bash
 go test ./cmd/...
 bash scripts/build-pi-runtime.sh
-go build -o cyberstrike-ai ./cmd/server
+go build -o csai ./cmd/server
 ```
 
 如果修改前端，手动验证：
@@ -41,12 +41,12 @@ go build -o cyberstrike-ai ./cmd/server
 
 ```bash
 bash scripts/build-pi-runtime.sh
-go build -o cyberstrike-ai ./cmd/server
+go build -o csai ./cmd/server
 ```
 
 发布包应包含：
 
-- `cyberstrike-ai`
+- `csai`
 - `web/templates/`
 - `web/static/`
 - `config.example.yaml` 示例。
@@ -160,7 +160,7 @@ SQLite 迁移要考虑：
 go test ./internal/...
 go test ./cmd/...
 bash scripts/build-pi-runtime.sh
-go build -o cyberstrike-ai ./cmd/server
+go build -o csai ./cmd/server
 ```
 
 手动冒烟：

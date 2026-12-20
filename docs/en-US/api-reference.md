@@ -2,7 +2,7 @@
 
 [中文](../zh-CN/api-reference.md)
 
-CyberStrikeAI exposes built-in OpenAPI docs:
+CSAI exposes built-in OpenAPI docs:
 
 ```text
 /api-docs

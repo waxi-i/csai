@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"cyberstrike-ai/internal/database"
+	"csai/internal/database"
 )
 
 func TestBuildScopeBlock_targetsExcludeNotes(t *testing.T) {

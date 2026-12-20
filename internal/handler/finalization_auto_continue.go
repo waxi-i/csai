@@ -5,10 +5,10 @@ import (
 	"strings"
 	"time"
 
-	"cyberstrike-ai/internal/agent"
-	"cyberstrike-ai/internal/agentfinalizer"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/multiagent"
+	"csai/internal/agent"
+	"csai/internal/agentfinalizer"
+	"csai/internal/mcp"
+	"csai/internal/multiagent"
 
 	"go.uber.org/zap"
 )

@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 )
 
 func (h *AgentHandler) hitlAuditEngineInfo() (backend, model string) {

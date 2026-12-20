@@ -1,9 +1,9 @@
 package multiagent
 
 import (
-	"cyberstrike-ai/internal/agentruntime"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/reasoning"
+	"csai/internal/agentruntime"
+	"csai/internal/config"
+	"csai/internal/reasoning"
 	"strings"
 )
 

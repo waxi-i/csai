@@ -12,8 +12,8 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
+	"csai/internal/config"
+	"csai/internal/database"
 
 	"go.uber.org/zap"
 )

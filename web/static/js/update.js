@@ -304,9 +304,9 @@ async function watchdogProbe() {
     try {
         const resp = await fetchDuringUpdate('/api/auth/validate');
         status = resp.status;
-        bootID = resp.headers?.get('X-CyberStrike-Boot-ID') || '';
-        activationID = resp.headers?.get('X-CyberStrike-Activation-ID') || '';
-        revision = resp.headers?.get('X-CyberStrike-Build-Revision') || '';
+        bootID = resp.headers?.get('X-Csai-Boot-ID') || '';
+        activationID = resp.headers?.get('X-Csai-Activation-ID') || '';
+        revision = resp.headers?.get('X-Csai-Build-Revision') || '';
         if ((!activation.tracked || activation.scheduled) && status === 401 && !bootID && !activationID) {
             const data = await resp.json().catch(() => null);
             legacyUnauthorized = data?.error === '未授权访问，请先登录';

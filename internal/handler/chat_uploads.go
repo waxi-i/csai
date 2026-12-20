@@ -4,6 +4,7 @@ import (
 	"archive/zip"
 	"crypto/rand"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"mime"
@@ -16,9 +17,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"cyberstrike-ai/internal/audit"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/security"
+	"csai/internal/audit"
+	"csai/internal/database"
+	"csai/internal/security"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
@@ -36,7 +37,8 @@ const (
 	chatUploadSourceReduction    = "reduction"
 	chatUploadSourceWorkspace    = "workspace"
 	chatUploadSourceConversation = "conversation_artifact"
-	maxChatUploadEditBytes       = 2 * 1024 * 1024 // 文本编辑上限
+	maxChatUploadEditBytes       = 2 * 1024 * 1024   // 文本编辑上限
+	maxChatUploadBytes           = 100 * 1024 * 1024 // 单个上传文件（含 multipart 开销）上限
 )
 
 // ChatUploadsHandler 对话中上传附件（chat_uploads 目录）的管理 API
@@ -1400,8 +1402,15 @@ func chatUploadShortRand(n int) string {
 
 // Upload POST /api/chat-uploads multipart: file；conversationId 可选；relativeDir 可选（chat_uploads 下目录的相对路径，将文件直接上传至该目录）
 func (h *ChatUploadsHandler) Upload(c *gin.Context) {
+	// Bound the request body before parsing so an oversized upload cannot exhaust memory/disk.
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxChatUploadBytes)
 	fh, err := c.FormFile("file")
 	if err != nil || fh == nil {
+		var tooLarge *http.MaxBytesError
+		if errors.As(err, &tooLarge) {
+			c.JSON(http.StatusRequestEntityTooLarge, gin.H{"error": "文件过大"})
+			return
+		}
 		c.JSON(http.StatusBadRequest, gin.H{"error": "missing file"})
 		return
 	}

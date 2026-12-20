@@ -12,10 +12,10 @@ import (
 	"sync"
 	"testing"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/security"
-	"cyberstrike-ai/internal/toolguard"
+	"csai/internal/config"
+	"csai/internal/database"
+	"csai/internal/security"
+	"csai/internal/toolguard"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"

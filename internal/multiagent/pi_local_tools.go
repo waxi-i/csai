@@ -15,11 +15,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	"cyberstrike-ai/internal/agentruntime"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/security"
-	"cyberstrike-ai/internal/skillpackage"
-	"cyberstrike-ai/internal/tooloutput"
+	"csai/internal/agentruntime"
+	"csai/internal/mcp"
+	"csai/internal/project"
+	"csai/internal/security"
+	"csai/internal/skillpackage"
+	"csai/internal/tooloutput"
 )
 
 // piLocalCatalog is explicit host registration: Pi never receives default host filesystem tools.
@@ -163,6 +164,11 @@ func (r *piRun) executePiLocal(ctx context.Context, call agentruntime.ToolCall) 
 	case "execute":
 		if arg("command") == "" {
 			return result, fmt.Errorf("command is required")
+		}
+		// Target scope hard gate for the host shell: project exclude rules and
+		// strict target allowlists are checked against the command and cwd.
+		if err := project.EvaluateProjectScope(r.db, ctx, r.projectID, r.conversationID, "execute", map[string]any{"command": arg("command"), "cwd": arg("cwd")}); err != nil {
+			return result, err
 		}
 		timeout := time.Duration(agentToolTimeoutMinutes(r.cfg)) * time.Minute
 		execCtx, cancel := context.WithCancel(ctx)

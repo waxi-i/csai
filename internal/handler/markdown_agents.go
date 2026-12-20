@@ -9,9 +9,9 @@ import (
 	"strings"
 	"sync"
 
-	"cyberstrike-ai/internal/agents"
-	"cyberstrike-ai/internal/audit"
-	"cyberstrike-ai/internal/config"
+	"csai/internal/agents"
+	"csai/internal/audit"
+	"csai/internal/config"
 
 	"github.com/gin-gonic/gin"
 )

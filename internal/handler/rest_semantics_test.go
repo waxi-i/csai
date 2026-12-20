@@ -8,8 +8,8 @@ import (
 	"testing"
 	"time"
 
-	"cyberstrike-ai/internal/c2"
-	"cyberstrike-ai/internal/database"
+	"csai/internal/c2"
+	"csai/internal/database"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 )

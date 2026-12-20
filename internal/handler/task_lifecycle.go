@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"net/http"
 
-	"cyberstrike-ai/internal/runlease"
-	"cyberstrike-ai/internal/security"
+	"csai/internal/runlease"
+	"csai/internal/security"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"

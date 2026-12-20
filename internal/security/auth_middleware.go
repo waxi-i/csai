@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	"cyberstrike-ai/internal/authctx"
-	"cyberstrike-ai/internal/database"
+	"csai/internal/authctx"
+	"csai/internal/database"
 
 	"github.com/gin-gonic/gin"
 )

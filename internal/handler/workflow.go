@@ -8,11 +8,11 @@ import (
 	"strings"
 	"unicode"
 
-	"cyberstrike-ai/internal/agent"
-	"cyberstrike-ai/internal/audit"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
-	workflowrunner "cyberstrike-ai/internal/workflow"
+	"csai/internal/agent"
+	"csai/internal/audit"
+	"csai/internal/config"
+	"csai/internal/database"
+	workflowrunner "csai/internal/workflow"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"

@@ -2,13 +2,13 @@ package main
 
 import (
 	"context"
-	"cyberstrike-ai/internal/app"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/logger"
-	"cyberstrike-ai/internal/processguard"
-	"cyberstrike-ai/internal/security"
-	"cyberstrike-ai/internal/termout"
+	"csai/internal/app"
+	"csai/internal/config"
+	"csai/internal/database"
+	"csai/internal/logger"
+	"csai/internal/processguard"
+	"csai/internal/security"
+	"csai/internal/termout"
 	"flag"
 	"fmt"
 	"os"
@@ -44,7 +44,11 @@ func main() {
 		os.Exit(2)
 	}
 	if !*httpsBootstrap && !*httpBootstrap {
-		v := strings.TrimSpace(os.Getenv("CYBERSTRIKE_HTTPS"))
+		v := strings.TrimSpace(os.Getenv("CSAI_HTTPS"))
+		if v == "" {
+			// Pre-rename spelling; still honoured so existing deployments keep working.
+			v = strings.TrimSpace(os.Getenv("CYBERSTRIKE_HTTPS"))
+		}
 		if v == "1" || strings.EqualFold(v, "true") || strings.EqualFold(v, "yes") {
 			*httpsBootstrap = true
 		}
@@ -56,7 +60,7 @@ func main() {
 		cp = "config.yaml"
 	}
 	if strings.HasPrefix(cp, "-") {
-		fmt.Fprintf(os.Stderr, "Invalid -config path %q.\nIf HTTPS is also needed, use: ./cyberstrike-ai --https -config config.yaml (-config must be followed by a yaml file path).\n", cp)
+		fmt.Fprintf(os.Stderr, "Invalid -config path %q.\nIf HTTPS is also needed, use: ./csai --https -config config.yaml (-config must be followed by a yaml file path).\n", cp)
 		os.Exit(2)
 	}
 	localConfig, err := config.EnsureLocalConfig(cp)

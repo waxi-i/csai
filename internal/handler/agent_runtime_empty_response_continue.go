@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	"cyberstrike-ai/internal/agent"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/multiagent"
+	"csai/internal/agent"
+	"csai/internal/config"
+	"csai/internal/multiagent"
 
 	"go.uber.org/zap"
 )

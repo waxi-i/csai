@@ -7,8 +7,8 @@ import (
 	"sort"
 	"strings"
 
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/mcp/builtin"
+	"csai/internal/mcp"
+	"csai/internal/mcp/builtin"
 
 	"go.uber.org/zap"
 )

@@ -1,8 +1,8 @@
 package agent
 
 import (
-	"cyberstrike-ai/internal/knowledge"
-	"cyberstrike-ai/internal/mcp/builtin"
+	"csai/internal/knowledge"
+	"csai/internal/mcp/builtin"
 	"go.uber.org/zap"
 	"testing"
 )

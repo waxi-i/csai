@@ -2,8 +2,8 @@ package handler
 
 import (
 	"context"
-	"cyberstrike-ai/internal/audit"
-	"cyberstrike-ai/internal/update"
+	"csai/internal/audit"
+	"csai/internal/update"
 	"fmt"
 	"net/http"
 	"os"
@@ -184,12 +184,16 @@ func (h *UpdateHandler) GetStatus(c *gin.Context) {
 // SetBootHeader runs before auth on the validation route so a client can tell
 // a new boot from a revoked or expired session on the current boot.
 func (h *UpdateHandler) SetBootHeader(c *gin.Context) {
-	c.Header("X-CyberStrike-Boot-ID", h.bootID)
-	c.Header("X-CyberStrike-Build-Revision", h.buildRevision)
+	c.Header("X-Csai-Boot-ID", h.bootID)
+	c.Header("X-Csai-Build-Revision", h.buildRevision)
 	activationID := h.activationID
 	if activationID == "" {
 		activationID = "-"
 	}
+	c.Header("X-Csai-Activation-ID", activationID)
+	// Legacy names for a browser still running the pre-rename web bundle.
+	c.Header("X-CyberStrike-Boot-ID", h.bootID)
+	c.Header("X-CyberStrike-Build-Revision", h.buildRevision)
 	c.Header("X-CyberStrike-Activation-ID", activationID)
 	c.Header("Cache-Control", "no-store")
 }

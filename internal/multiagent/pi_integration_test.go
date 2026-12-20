@@ -17,12 +17,12 @@ import (
 	"testing"
 	"time"
 
-	"cyberstrike-ai/internal/agent"
-	"cyberstrike-ai/internal/authctx"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/mcp/builtin"
+	"csai/internal/agent"
+	"csai/internal/authctx"
+	"csai/internal/config"
+	"csai/internal/database"
+	"csai/internal/mcp"
+	"csai/internal/mcp/builtin"
 	"go.uber.org/zap"
 )
 

@@ -6,10 +6,10 @@ import (
 	"strconv"
 	"strings"
 
-	"cyberstrike-ai/internal/attackchain"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/project"
-	"cyberstrike-ai/internal/security"
+	"csai/internal/attackchain"
+	"csai/internal/database"
+	"csai/internal/project"
+	"csai/internal/security"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"

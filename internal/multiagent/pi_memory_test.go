@@ -1,9 +1,9 @@
 package multiagent
 
 import (
-	"cyberstrike-ai/internal/agent"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
+	"csai/internal/agent"
+	"csai/internal/config"
+	"csai/internal/database"
 	"encoding/json"
 	"go.uber.org/zap"
 	"path/filepath"

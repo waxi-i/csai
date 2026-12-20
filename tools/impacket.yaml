@@ -16,7 +16,20 @@ args:
     args_raw = sys.argv[2] if len(sys.argv) > 2 else ""
     extra = sys.argv[3] if len(sys.argv) > 3 else ""
 
-    cmd = [script_path]
+    # Only known Impacket example scripts may run; the model chooses the script by
+    # name, never an arbitrary path to some other program.
+    import os
+    allowed = {"psexec.py", "smbexec.py", "wmiexec.py", "atexec.py", "dcomexec.py", "secretsdump.py",
+               "GetUserSPNs.py", "GetUserNames.py", "getST.py", "getTGT.py", "ticketer.py",
+               "getAllServiceAccounts.py", "rpcdump.py", "samrdump.py", "lookupsid.py", "netview.py",
+               "mssqlclient.py", "rdp_check.py", "smbclient.py", "smbserver.py", "reg.py",
+               "services.py", "wmipersist.py", "sambaPipe.py", "getArch.py", "ifmap.py"}
+    base = os.path.basename(script_path.strip())
+    resolved = os.path.realpath(script_path.strip())
+    if base not in allowed or not os.path.isfile(resolved):
+        sys.stderr.write("不允许的 Impacket 脚本（仅支持官方示例脚本名）: %s\n" % script_path)
+        sys.exit(1)
+    cmd = [sys.executable, resolved]
 
     if args_raw:
         parsed = []

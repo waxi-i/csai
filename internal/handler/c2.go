@@ -15,10 +15,10 @@ import (
 	"sync/atomic"
 	"time"
 
-	"cyberstrike-ai/internal/audit"
-	"cyberstrike-ai/internal/c2"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/security"
+	"csai/internal/audit"
+	"csai/internal/c2"
+	"csai/internal/database"
+	"csai/internal/security"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"

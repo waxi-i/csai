@@ -1,7 +1,7 @@
 package knowledge
 
 import (
-	"cyberstrike-ai/internal/database"
+	"csai/internal/database"
 	"database/sql"
 )
 

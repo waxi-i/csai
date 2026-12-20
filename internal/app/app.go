@@ -15,26 +15,26 @@ import (
 	"sync"
 	"time"
 
-	"cyberstrike-ai/internal/agent"
-	"cyberstrike-ai/internal/agentruntime"
-	"cyberstrike-ai/internal/audit"
-	"cyberstrike-ai/internal/authctx"
-	"cyberstrike-ai/internal/c2"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/handler"
-	"cyberstrike-ai/internal/hitl"
-	"cyberstrike-ai/internal/knowledge"
-	"cyberstrike-ai/internal/logger"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/mcp/builtin"
-	"cyberstrike-ai/internal/monitor"
+	"csai/internal/agent"
+	"csai/internal/agentruntime"
+	"csai/internal/audit"
+	"csai/internal/authctx"
+	"csai/internal/c2"
+	"csai/internal/config"
+	"csai/internal/database"
+	"csai/internal/handler"
+	"csai/internal/hitl"
+	"csai/internal/knowledge"
+	"csai/internal/logger"
+	"csai/internal/mcp"
+	"csai/internal/mcp/builtin"
+	"csai/internal/monitor"
 
-	"cyberstrike-ai/internal/robot"
-	"cyberstrike-ai/internal/security"
-	"cyberstrike-ai/internal/skillpackage"
-	"cyberstrike-ai/internal/storage"
-	"cyberstrike-ai/internal/toolguard"
+	"csai/internal/robot"
+	"csai/internal/security"
+	"csai/internal/skillpackage"
+	"csai/internal/storage"
+	"csai/internal/toolguard"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -97,6 +97,12 @@ func New(cfg *config.Config, log *logger.Logger, configPath, updateActivation st
 
 	gin.SetMode(gin.ReleaseMode)
 	router := gin.Default()
+	// gin trusts every hop by default, so a client could spoof X-Forwarded-For and
+	// reset its rate-limit identity. Only proxies listed in server.trusted_proxies are trusted.
+	if err := router.SetTrustedProxies(cfg.Server.TrustedProxies); err != nil {
+		return nil, fmt.Errorf("server.trusted_proxies 无效: %w", err)
+	}
+	router.Use(securityHeadersMiddleware())
 
 	// CORS中间件
 	router.Use(corsMiddleware(cfg.Server.CORSAllowedOrigins))
@@ -108,7 +114,7 @@ func New(cfg *config.Config, log *logger.Logger, configPath, updateActivation st
 	}
 
 	// 确保目录存在
-	if err := os.MkdirAll(filepath.Dir(dbPath), 0755); err != nil {
+	if err := os.MkdirAll(filepath.Dir(dbPath), 0o700); err != nil {
 		return nil, fmt.Errorf("创建数据库目录失败: %w", err)
 	}
 
@@ -185,7 +191,7 @@ func New(cfg *config.Config, log *logger.Logger, configPath, updateActivation st
 
 	// 创建外部MCP管理器（使用与内部MCP服务器相同的存储）
 	externalMCPMgr := mcp.NewExternalMCPManagerWithStorage(log.Logger, db)
-	externalMCPMgr.SetToolAuthorizer(externalMCPToolAuthorizer())
+	externalMCPMgr.SetToolAuthorizer(externalMCPToolAuthorizer(db))
 	externalMCPMgr.SetToolGuard(toolGuard)
 	externalMCPMgr.ConfigureToolWaitTimeoutSeconds(cfg.Agent.ToolWaitTimeoutSeconds)
 	externalMCPMgr.ConfigureToolResultMaxBytes(cfg.MultiAgent.Runtime.ReductionMaxLengthForTruncEffective())
@@ -358,7 +364,7 @@ func New(cfg *config.Config, log *logger.Logger, configPath, updateActivation st
 		}()
 	}
 
-	// 配置文件路径必须由入口传入（与 flag -config 一致）。勿再用 os.Args[1]，否则 ./cyberstrike-ai --https 会把 --https 当成路径。
+	// 配置文件路径必须由入口传入（与 flag -config 一致）。勿再用 os.Args[1]，否则 ./csai --https 会把 --https 当成路径。
 	configPath = strings.TrimSpace(configPath)
 	if configPath == "" {
 		configPath = "config.yaml"

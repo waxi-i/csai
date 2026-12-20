@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/openai"
+	"csai/internal/config"
+	"csai/internal/openai"
 
 	"go.uber.org/zap"
 )

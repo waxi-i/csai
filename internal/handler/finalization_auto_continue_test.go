@@ -5,12 +5,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	agentpkg "cyberstrike-ai/internal/agent"
-	"cyberstrike-ai/internal/agentfinalizer"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/multiagent"
+	agentpkg "csai/internal/agent"
+	"csai/internal/agentfinalizer"
+	"csai/internal/config"
+	"csai/internal/database"
+	"csai/internal/mcp"
+	"csai/internal/multiagent"
 
 	"go.uber.org/zap"
 )

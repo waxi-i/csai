@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"cyberstrike-ai/internal/authctx"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/mcp/builtin"
-	"cyberstrike-ai/internal/security"
+	"csai/internal/authctx"
+	"csai/internal/database"
+	"csai/internal/mcp"
+	"csai/internal/mcp/builtin"
+	"csai/internal/security"
 
 	"go.uber.org/zap"
 )
@@ -237,7 +237,7 @@ func TestMCPAssetToolAuthorizationUsesAssetPermissionsAndScope(t *testing.T) {
 }
 
 func TestExternalMCPRequiresDedicatedPermission(t *testing.T) {
-	authorize := externalMCPToolAuthorizer()
+	authorize := externalMCPToolAuthorizer(nil)
 	ctx := authctx.WithPrincipal(context.Background(), authctx.NewPrincipal("u1", "user", database.RBACScopeAssigned, map[string]bool{"agent:execute": true}))
 	if err := authorize(ctx, "server::tool", nil); err == nil {
 		t.Fatal("agent:execute alone authorized an external MCP tool")

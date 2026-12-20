@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
+	"csai/internal/config"
+	"csai/internal/database"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 )

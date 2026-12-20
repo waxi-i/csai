@@ -42,7 +42,7 @@ let toolSequence = 0;
 const generationAbort = new AbortController();
 let steeringBeforeSession: string[] | undefined = [];
 const pending = new Map<string, { resolve: (r: ToolReply) => void; reject: (e: Error) => void }>();
-const scratch = mkdtempSync(join(process.env.CYBERSTRIKE_PI_TMP_PARENT || tmpdir(), "cyberstrike-pi-"));
+const scratch = mkdtempSync(join(process.env.CSAI_PI_TMP_PARENT || tmpdir(), "csai-pi-"));
 
 function resources(prompt: string): ResourceLoader {
   return {
@@ -100,7 +100,7 @@ function importHistory(manager: SessionManager, history: Record<string, any>[], 
         content.push({ type: "toolCall", id: call.id, name: call.function.name, arguments: args });
       }
       if (content.length) manager.appendMessage({ role: "assistant", content, api: model.api ?? "openai-completions",
-        provider: "cyberstrike", model: model.id, usage: emptyUsage(), stopReason: "stop", timestamp });
+        provider: "csai", model: model.id, usage: emptyUsage(), stopReason: "stop", timestamp });
     } else if (message.role === "tool" && calls.has(message.tool_call_id)) {
       manager.appendMessage({ role: "toolResult", toolCallId: message.tool_call_id, toolName: message.tool_name ?? "tool",
         content: [{ type: "text", text: String(message.content ?? "") }], isError: false, timestamp });
@@ -196,7 +196,7 @@ async function run(req: RunRequest): Promise<void> {
     const physical: Model<Api>[] = [];
     const modelConfigs = new Map<string, ModelConfig>();
     for (const [index, config] of configs.entries()) {
-      const provider = index === 0 ? "cyberstrike" : "cyberstrike-" + index;
+      const provider = index === 0 ? "csai" : "csai-" + index;
       const api = config.api ?? (config.provider === "claude" ? "anthropic-messages" : "openai-completions");
       runtime.registerProvider(provider, {
       api, baseUrl: config.baseUrl, headers: config.headers,
@@ -236,7 +236,7 @@ async function run(req: RunRequest): Promise<void> {
     };
     let model = physical[0];
     if (physical.length > 1) {
-      runtime.registerVirtualModel({ provider: "cyberstrike-router", id: "auto", name: "CyberStrikeAI channels",
+      runtime.registerVirtualModel({ provider: "csai-router", id: "auto", name: "CSAI channels",
         contextWindow: model.contextWindow, maxTokens: model.maxTokens, thinkingLevels: ["off", "minimal", "low", "medium", "high", "xhigh", "max"],
         route: request => {
           let index = request.reason === "user" ? 0 : Math.min(Math.max(Number(request.state) || 0, 0), physical.length - 1);
@@ -248,7 +248,7 @@ async function run(req: RunRequest): Promise<void> {
           return { model: physical[index], thinkingLevel: (configs[index].thinking || "off") as any, state: index };
         },
       });
-      model = runtime.getModel("cyberstrike-router", "auto")!;
+      model = runtime.getModel("csai-router", "auto")!;
     }
     if (!model) throw new Error("Model registration failed");
     if (req.generateOnly) {

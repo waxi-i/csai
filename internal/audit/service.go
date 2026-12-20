@@ -6,9 +6,9 @@ import (
 	"strings"
 	"time"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/security"
+	"csai/internal/config"
+	"csai/internal/database"
+	"csai/internal/security"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"

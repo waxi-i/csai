@@ -5,7 +5,7 @@ import (
 	"net/http"
 	"strings"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 
 	"github.com/bytedance/sonic"
 )

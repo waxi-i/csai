@@ -1,11 +1,11 @@
 package main
 
 import (
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/logger"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/security"
-	"cyberstrike-ai/internal/toolguard"
+	"csai/internal/config"
+	"csai/internal/logger"
+	"csai/internal/mcp"
+	"csai/internal/security"
+	"csai/internal/toolguard"
 	"flag"
 	"fmt"
 	"os"

@@ -9,9 +9,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"cyberstrike-ai/internal/authctx"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/toolguard"
+	"csai/internal/authctx"
+	"csai/internal/config"
+	"csai/internal/toolguard"
 
 	"go.uber.org/zap"
 )

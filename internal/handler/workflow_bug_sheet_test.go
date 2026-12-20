@@ -10,12 +10,12 @@ import (
 	"strings"
 	"testing"
 
-	agentpkg "cyberstrike-ai/internal/agent"
-	"cyberstrike-ai/internal/agentfinalizer"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/mcp"
-	workflowrunner "cyberstrike-ai/internal/workflow"
+	agentpkg "csai/internal/agent"
+	"csai/internal/agentfinalizer"
+	"csai/internal/config"
+	"csai/internal/database"
+	"csai/internal/mcp"
+	workflowrunner "csai/internal/workflow"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 )

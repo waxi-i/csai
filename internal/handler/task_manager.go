@@ -9,10 +9,10 @@ import (
 	"sync"
 	"time"
 
-	"cyberstrike-ai/internal/multiagent"
-	"cyberstrike-ai/internal/openai"
-	"cyberstrike-ai/internal/runlease"
-	"cyberstrike-ai/internal/security"
+	"csai/internal/multiagent"
+	"csai/internal/openai"
+	"csai/internal/runlease"
+	"csai/internal/security"
 )
 
 // ErrTaskCancelled 用户取消任务的错误

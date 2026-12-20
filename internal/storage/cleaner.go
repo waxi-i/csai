@@ -10,7 +10,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 
 	"go.uber.org/zap"
 )

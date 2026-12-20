@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"cyberstrike-ai/internal/agentruntime"
-	"cyberstrike-ai/internal/config"
+	"csai/internal/agentruntime"
+	"csai/internal/config"
 	"go.uber.org/zap"
 )
 

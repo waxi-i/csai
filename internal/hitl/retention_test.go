@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	appconfig "cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
+	appconfig "csai/internal/config"
+	"csai/internal/database"
 
 	"go.uber.org/zap"
 )

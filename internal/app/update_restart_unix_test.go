@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/security"
-	"cyberstrike-ai/internal/update"
+	"csai/internal/database"
+	"csai/internal/security"
+	"csai/internal/update"
 
 	"go.uber.org/zap"
 )

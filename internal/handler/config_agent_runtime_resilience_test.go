@@ -3,7 +3,7 @@ package handler
 import (
 	"testing"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 	"gopkg.in/yaml.v3"
 )
 

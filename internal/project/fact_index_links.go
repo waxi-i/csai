@@ -5,7 +5,7 @@ import (
 	"sort"
 	"strings"
 
-	"cyberstrike-ai/internal/database"
+	"csai/internal/database"
 )
 
 var factIndexEdgeTypeOrder = []string{

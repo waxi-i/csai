@@ -2,7 +2,7 @@ package multiagent
 
 import (
 	"context"
-	"cyberstrike-ai/internal/authctx"
+	"csai/internal/authctx"
 	"strings"
 )
 

@@ -9,11 +9,19 @@ args:
     ENV_NAME="${2:-default}"
     ADDITIONAL_ARGS="${3:-}"
 
-    BASE_DIR="${HOME}/.cyberstrike/venvs"
+    BASE_DIR="${HOME}/.csai/venvs"
+    # Pre-rename venv root: reuse it when it exists instead of rebuilding every environment.
+    if [ ! -d "${BASE_DIR}" ] && [ -d "${HOME}/.cyberstrike/venvs" ]; then
+      BASE_DIR="${HOME}/.cyberstrike/venvs"
+    fi
 
     detect_project_root() {
-      if [ -n "${CYBERSTRIKE_ROOT:-}" ] && [ -d "${CYBERSTRIKE_ROOT}" ]; then
-        printf '%s\n' "${CYBERSTRIKE_ROOT}"
+      # CYBERSTRIKE_ROOT is the pre-rename spelling of CSAI_ROOT.
+      if [ -z "${CSAI_ROOT:-}" ] && [ -n "${CYBERSTRIKE_ROOT:-}" ]; then
+        CSAI_ROOT="${CYBERSTRIKE_ROOT}"
+      fi
+      if [ -n "${CSAI_ROOT:-}" ] && [ -d "${CSAI_ROOT}" ]; then
+        printf '%s\n' "${CSAI_ROOT}"
         return
       fi
       if command -v git >/dev/null 2>&1; then

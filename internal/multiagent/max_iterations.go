@@ -1,6 +1,6 @@
 package multiagent
 
-import "cyberstrike-ai/internal/config"
+import "csai/internal/config"
 
 const defaultAgentMaxIterations = 3000
 

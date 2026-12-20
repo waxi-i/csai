@@ -19,12 +19,12 @@ const HANDLES = ['startUpdateApply', 'checkForUpdates', 'rollbackUpdate',
     'startRestartNow', 'refreshUpdatePage'];
 
 // The envelope shape GET /api/system/update answers with, plus what the source endpoints return.
-const officialRepo = 'https://github.com/AIPentest/CyberStrikeAI.git';
+const officialRepo = 'https://github.com/waxi-i/csai.git';
 const emptySource = { repo: '', configured: false, defaultRepo: officialRepo };
-const configuredSource = { repo: 'https://github.com/Sycun/CyberStrikeAI.git', configured: true, defaultRepo: officialRepo };
+const configuredSource = { repo: 'https://github.com/waxi-i/csai.git', configured: true, defaultRepo: officialRepo };
 const adoptPlan = {
     root: '/srv/csai',
-    source: 'https://github.com/Sycun/CyberStrikeAI.git',
+    source: 'https://github.com/waxi-i/csai.git',
     branch: 'main',
     commit: 'abc1234',
     subject: 'target head',
@@ -128,9 +128,9 @@ const succeededJob = {
         commits: 3,
         filesTouched: 27,
         keptContent: ['roles/我的角色.md', 'tools/semgrep.yaml'],
-        binaryPath: '/srv/csai/cyberstrike-ai',
+        binaryPath: '/srv/csai/csai',
         binaryBuilt: true,
-        prevBinary: '/srv/csai/cyberstrike-ai.prev',
+        prevBinary: '/srv/csai/csai.prev',
         backupDir: '/srv/csai/.update-backup/20261001_040005',
         needsRestart: true,
         duration: '3m12s',
@@ -318,9 +318,9 @@ function harness(options) {
                 return Promise.resolve({
                     status: answer.status,
                     headers: { get: name => ({
-                        'X-CyberStrike-Boot-ID': answer.bootID,
-                        'X-CyberStrike-Activation-ID': answer.activationID,
-                        'X-CyberStrike-Build-Revision': answer.revision,
+                        'X-Csai-Boot-ID': answer.bootID,
+                        'X-Csai-Activation-ID': answer.activationID,
+                        'X-Csai-Build-Revision': answer.revision,
                     })[name] },
                     json: () => Promise.resolve(answer.body || {}),
                 });
@@ -725,8 +725,8 @@ test('a tree that only owes a build still offers the button, and says it is a bu
         result: {
             fromCommit: 'a1b2c3d', toCommit: 'a1b2c3d',
             commits: 0, filesTouched: 0, keptContent: [],
-            binaryPath: '/srv/csai/cyberstrike-ai',
-            binaryBuilt: true, prevBinary: '/srv/csai/cyberstrike-ai.prev',
+            binaryPath: '/srv/csai/csai',
+            binaryBuilt: true, prevBinary: '/srv/csai/csai.prev',
             backupDir: '/srv/csai/.update-backup/20261008_100000',
             needsRestart: true, duration: '40s',
         },
@@ -1174,7 +1174,7 @@ test('the hint describes the automatic check instead of denying any network use'
 
 test('the source section shows what is in effect, and saving posts the one address', async () => {
     const h = await harness({ status: statusOf({ installed: true }), source: configuredSource });
-    assert.match(h.html(), /https:\/\/github\.com\/Sycun\/CyberStrikeAI\.git/,
+    assert.match(h.html(), /https:\/\/github\.com\/waxi-i\/csai\.git/,
         'the effective address must be visible');
     assert.match(h.html(), /update-source-url/, 'the editable address field must be there');
     assert.match(h.html(), /update-source-save-btn/);

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"sync"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 
 	"go.uber.org/zap"
 )

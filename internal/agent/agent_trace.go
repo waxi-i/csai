@@ -5,9 +5,38 @@ import (
 	"strings"
 )
 
-const ModelFacingTraceVersionKey = "cyberstrike_model_facing_trace_version"
+const ModelFacingTraceVersionKey = "csai_model_facing_trace_version"
 const SummarizationContentTypeKey = "_eino_summarization_content_type"
 const OriginalUserIntentEntriesKey = "_csai_original_user_intent_entries"
+
+// legacyTraceKeys maps a persisted trace key to the name it had before the
+// csai rename. Records written by older builds carry the legacy key; new
+// records are always written with the current key.
+var legacyTraceKeys = map[string]string{
+	ModelFacingTraceVersionKey:   "cyberstrike_model_facing_trace_version",
+	OriginalUserIntentEntriesKey: "_cyberstrike_original_user_intent_entries",
+	GeneratedContextTypeKey:      "_cyberstrike_generated_context_type",
+}
+
+// traceExtra reads a field from a persisted message's extra map, falling back
+// to the pre-rename key when the current one is absent.
+func traceExtra(extra map[string]interface{}, key string) (interface{}, bool) {
+	if v, ok := extra[key]; ok {
+		return v, true
+	}
+	if legacy, ok := legacyTraceKeys[key]; ok {
+		v, ok := extra[legacy]
+		return v, ok
+	}
+	return nil, false
+}
+
+// traceExtraString is traceExtra for string-valued fields.
+func traceExtraString(extra map[string]interface{}, key string) (string, bool) {
+	v, ok := traceExtra(extra, key)
+	s, _ := v.(string)
+	return s, ok
+}
 
 // IsModelFacingTraceJSON reports whether a persisted trace was produced from the final
 // model-boundary state. Legacy traces have no version marker and require one-time migration.
@@ -18,7 +47,7 @@ func IsModelFacingTraceJSON(traceInputJSON string) bool {
 	}
 	for _, msg := range raw {
 		extra, _ := msg["extra"].(map[string]interface{})
-		v, ok := extra[ModelFacingTraceVersionKey]
+		v, ok := traceExtra(extra, ModelFacingTraceVersionKey)
 		if !ok {
 			continue
 		}
@@ -58,13 +87,14 @@ func ParseTraceMessages(traceInputJSON string) ([]ChatMessage, error) {
 			if kind == "summary" || kind == "skills" {
 				msg.SummarizationKind = kind
 			}
-			generatedKind, _ := extra[GeneratedContextTypeKey].(string)
+			generatedKind, _ := traceExtraString(extra, GeneratedContextTypeKey)
 			if IsGeneratedExecutionContext(generatedKind) {
 				msg.GeneratedContextKind = generatedKind
 			}
 		}
 		if strings.EqualFold(role, "system") {
-			msg.OriginalUserIntentEntries = traceUserIntentEntries(extra[OriginalUserIntentEntriesKey])
+			raw, _ := traceExtra(extra, OriginalUserIntentEntriesKey)
+			msg.OriginalUserIntentEntries = traceUserIntentEntries(raw)
 		}
 		if content, ok := msgMap["content"].(string); ok {
 			msg.Content = content
@@ -208,12 +238,13 @@ func ExtractLastUserTurnTraceJSON(traceInputJSON string) string {
 		role, _ := m["role"].(string)
 		extra, _ := m["extra"].(map[string]interface{})
 		kind, _ := extra[SummarizationContentTypeKey].(string)
-		generatedKind, _ := extra[GeneratedContextTypeKey].(string)
+		generatedKind, _ := traceExtraString(extra, GeneratedContextTypeKey)
 		if strings.EqualFold(role, "user") && kind != "summary" && kind != "skills" && !IsGeneratedExecutionContext(generatedKind) {
 			lastUser = i
 		}
 		if strings.EqualFold(role, "system") {
-			if entries := traceUserIntentEntries(extra[OriginalUserIntentEntriesKey]); len(entries) > 0 {
+			raw, _ := traceExtra(extra, OriginalUserIntentEntriesKey)
+			if entries := traceUserIntentEntries(raw); len(entries) > 0 {
 				ledger = map[string]interface{}{"role": "system", "extra": map[string]interface{}{OriginalUserIntentEntriesKey: entries}}
 			}
 		}

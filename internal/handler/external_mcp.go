@@ -6,10 +6,10 @@ import (
 	"os"
 	"sync"
 
-	"cyberstrike-ai/internal/audit"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/security"
+	"csai/internal/audit"
+	"csai/internal/config"
+	"csai/internal/mcp"
+	"csai/internal/security"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"

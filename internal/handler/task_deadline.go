@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 )
 
 // taskDeadlineExceeded distinguishes the task's deadline from a child operation's

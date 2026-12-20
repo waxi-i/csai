@@ -1,0 +1,35 @@
+.git
+.github
+.dockerignore
+Dockerfile
+docker-compose.yml
+docs
+images
+*.md
+!runtime/pi/THIRD_PARTY_NOTICES.md
+
+# local state / secrets
+config.yaml
+config.local.yaml
+config.yaml.backup
+data
+log
+tmp
+chat_uploads
+venv
+*.db
+*.db-*
+*.pem
+*.key
+*.crt
+
+# build outputs
+*.test
+dist
+.build
+.builds
+node_modules
+__pycache__
+plugins/*/target
+plugins/*/dist
+plugins/*/lib

@@ -7,7 +7,7 @@ const TASK_FINAL_STATUSES = new Set(['failed', 'timeout', 'cancelled', 'complete
 const hitlInterruptToolItemMap = new Map();
 let activeTasksLoadPromise = null;
 let activeTasksVisualSignature = '';
-const CHAT_TASK_SYNC_CHANNEL_NAME = 'cyberstrike-chat-task-sync-v1';
+const CHAT_TASK_SYNC_CHANNEL_NAME = 'csai-chat-task-sync-v1';
 let chatTaskSyncChannel = null;
 let visibleConversationReplaySyncPromise = null;
 let visibleConversationReplaySyncId = '';
@@ -2322,7 +2322,7 @@ function startProcessDetailsLatestFollow(assistantMessageId, options) {
             scheduleFollowLatest();
             // 展开、收起和尺寸过渡会改变外层对话高度，且可能没有新增 DOM。
             if (timeline.closest('#chat-messages')) {
-                window.CyberStrikeChatScroll?.scrollIfPinned(true);
+                window.CsaiChatScroll?.scrollIfPinned(true);
             }
         });
         state.resizeObserver.observe(timeline);
@@ -2625,8 +2625,8 @@ function toggleProcessDetails(progressId, assistantMessageId) {
     
     // 滚动到展开的详情位置（流式且用户上滑阅读时不抢主列表滚动）
     if (timeline && timeline.classList.contains('expanded')) {
-        if (window.CyberStrikeChatScroll && typeof window.CyberStrikeChatScroll.scrollIntoViewIfFollowing === 'function') {
-            window.CyberStrikeChatScroll.scrollIntoViewIfFollowing(detailsContainer);
+        if (window.CsaiChatScroll && typeof window.CsaiChatScroll.scrollIntoViewIfFollowing === 'function') {
+            window.CsaiChatScroll.scrollIntoViewIfFollowing(detailsContainer);
         } else if (typeof window.captureScrollPinState === 'function' ? window.captureScrollPinState() : true) {
             detailsContainer.scrollIntoView({ behavior: 'instant', block: 'nearest' });
         }
@@ -4310,28 +4310,28 @@ function describeHitlApprovalRequest(data) {
     const isCommand = !!command || /(^|::|_)exec$|shell|terminal|command|run_command/.test(toolName);
     const isFile = !!path || /write_file|edit_file|apply_patch|delete_file|move_file/.test(toolName);
     let displayTool = rawToolName;
-    let question = hitlApprovalTemplate('hitl.requestGeneric', '允许 CyberStrikeAI 调用 {{tool}}？', { tool: rawToolName });
+    let question = hitlApprovalTemplate('hitl.requestGeneric', '允许 CSAI 调用 {{tool}}？', { tool: rawToolName });
     let primary = '';
     let kind = 'generic';
     if (isBrowser) {
         kind = 'browser';
         question = url
             ? (url.length > 160
-                ? hitlApprovalTranslate('hitl.requestVisitLongUrl', '允许 CyberStrikeAI 访问此地址？')
-                : hitlApprovalTemplate('hitl.requestVisitUrl', '允许 CyberStrikeAI 访问 {{url}}？', { url: url }))
-            : hitlApprovalTranslate('hitl.requestBrowser', '允许 CyberStrikeAI 使用浏览器？');
+                ? hitlApprovalTranslate('hitl.requestVisitLongUrl', '允许 CSAI 访问此地址？')
+                : hitlApprovalTemplate('hitl.requestVisitUrl', '允许 CSAI 访问 {{url}}？', { url: url }))
+            : hitlApprovalTranslate('hitl.requestBrowser', '允许 CSAI 使用浏览器？');
         primary = url;
     } else if (isCommand) {
         kind = 'command';
-        question = hitlApprovalTranslate('hitl.requestCommand', '允许 CyberStrikeAI 执行这条命令？');
+        question = hitlApprovalTranslate('hitl.requestCommand', '允许 CSAI 执行这条命令？');
         primary = command;
     } else if (isFile) {
         kind = 'file';
         question = path
             ? (path.length > 160
-                ? hitlApprovalTranslate('hitl.requestModifyLongPath', '允许 CyberStrikeAI 修改此文件？')
-                : hitlApprovalTemplate('hitl.requestFile', '允许 CyberStrikeAI 修改 {{path}}？', { path: path }))
-            : hitlApprovalTranslate('hitl.requestFiles', '允许 CyberStrikeAI 修改文件？');
+                ? hitlApprovalTranslate('hitl.requestModifyLongPath', '允许 CSAI 修改此文件？')
+                : hitlApprovalTemplate('hitl.requestFile', '允许 CSAI 修改 {{path}}？', { path: path }))
+            : hitlApprovalTranslate('hitl.requestFiles', '允许 CSAI 修改文件？');
         primary = path;
     }
     return {
@@ -5583,11 +5583,11 @@ async function reconcileConversationAfterTaskReplay(conversationId, keepFollowin
         await refreshLastAssistantProcessDetails(conversationId);
     }
     collapseAllProgressDetails(assistantEl.id, null, { force: true });
-    if (keepFollowing && window.CyberStrikeChatScroll) {
-        if (typeof window.CyberStrikeChatScroll.settleToBottomIfFollowing === 'function') {
-            window.CyberStrikeChatScroll.settleToBottomIfFollowing(24);
-        } else if (typeof window.CyberStrikeChatScroll.forceScrollToBottom === 'function') {
-            window.CyberStrikeChatScroll.forceScrollToBottom(false);
+    if (keepFollowing && window.CsaiChatScroll) {
+        if (typeof window.CsaiChatScroll.settleToBottomIfFollowing === 'function') {
+            window.CsaiChatScroll.settleToBottomIfFollowing(24);
+        } else if (typeof window.CsaiChatScroll.forceScrollToBottom === 'function') {
+            window.CsaiChatScroll.forceScrollToBottom(false);
         }
     }
     if (typeof loadConversations === 'function') loadConversations();
@@ -5682,8 +5682,8 @@ async function attachRunningTaskEventStream(conversationId) {
             const progressId = taskReplayProgressId(conversationId);
             beginCsTaskReplay(progressId, asEl.id, conversationId);
 
-            if (window.CyberStrikeChatScroll && typeof window.CyberStrikeChatScroll.onTaskEventStreamBegin === 'function') {
-                window.CyberStrikeChatScroll.onTaskEventStreamBegin(conversationId, asEl.id, progressId);
+            if (window.CsaiChatScroll && typeof window.CsaiChatScroll.onTaskEventStreamBegin === 'function') {
+                window.CsaiChatScroll.onTaskEventStreamBegin(conversationId, asEl.id, progressId);
             }
             // task-events 补流期间持续跟随迭代思考区；用户向上滚动详情时会立即解除。
             startProcessDetailsLatestFollow(asEl.id, { persistent: true });
@@ -5691,17 +5691,17 @@ async function attachRunningTaskEventStream(conversationId) {
             // 刷新后的初始消息渲染已经滚到底部，但恢复最新一页详情会再次增高 DOM。
             // 若用户期间没有主动上滑，完成补页后重新精确粘底；主动浏览历史时不抢滚动。
             if (
-                window.CyberStrikeChatScroll &&
-                typeof window.CyberStrikeChatScroll.settleToBottomIfFollowing === 'function' &&
+                window.CsaiChatScroll &&
+                typeof window.CsaiChatScroll.settleToBottomIfFollowing === 'function' &&
                 (typeof window.captureScrollPinState !== 'function' || window.captureScrollPinState())
             ) {
-                window.CyberStrikeChatScroll.settleToBottomIfFollowing(12);
+                window.CsaiChatScroll.settleToBottomIfFollowing(12);
             } else if (
-                window.CyberStrikeChatScroll &&
-                typeof window.CyberStrikeChatScroll.forceScrollToBottom === 'function' &&
+                window.CsaiChatScroll &&
+                typeof window.CsaiChatScroll.forceScrollToBottom === 'function' &&
                 (typeof window.captureScrollPinState !== 'function' || window.captureScrollPinState())
             ) {
-                window.CyberStrikeChatScroll.forceScrollToBottom(false);
+                window.CsaiChatScroll.forceScrollToBottom(false);
             }
 
             const eventStreamResult = await eventStreamResponsePromise;
@@ -5713,8 +5713,8 @@ async function attachRunningTaskEventStream(conversationId) {
                 if (progressTaskState.has(progressId)) {
                     progressTaskState.delete(progressId);
                 }
-                if (window.CyberStrikeChatScroll && typeof window.CyberStrikeChatScroll.onTaskEventStreamEnd === 'function') {
-                    window.CyberStrikeChatScroll.onTaskEventStreamEnd();
+                if (window.CsaiChatScroll && typeof window.CsaiChatScroll.onTaskEventStreamEnd === 'function') {
+                    window.CsaiChatScroll.onTaskEventStreamEnd();
                 }
                 await reconcileConversationAfterTaskReplay(conversationId, true);
                 return false;
@@ -5764,8 +5764,8 @@ async function attachRunningTaskEventStream(conversationId) {
             if (replaySawDone && progressTaskState.has(progressId)) {
                 finalizeProgressTask(progressId, typeof window.t === 'function' ? window.t('tasks.statusCompleted') : '已完成');
             }
-            if (window.CyberStrikeChatScroll && typeof window.CyberStrikeChatScroll.onTaskEventStreamEnd === 'function') {
-                window.CyberStrikeChatScroll.onTaskEventStreamEnd();
+            if (window.CsaiChatScroll && typeof window.CsaiChatScroll.onTaskEventStreamEnd === 'function') {
+                window.CsaiChatScroll.onTaskEventStreamEnd();
             }
             stopProcessDetailsLatestFollow(asEl.id);
             if (typeof loadActiveTasks === 'function') loadActiveTasks();
@@ -5794,16 +5794,16 @@ async function attachRunningTaskEventStream(conversationId) {
                 // 最终消息和详情重绘都会增高 DOM；仅当用户之前仍在跟随时重新粘底。
                 if (
                     keepFollowingFinalRender &&
-                    window.CyberStrikeChatScroll &&
-                    typeof window.CyberStrikeChatScroll.settleToBottomIfFollowing === 'function'
+                    window.CsaiChatScroll &&
+                    typeof window.CsaiChatScroll.settleToBottomIfFollowing === 'function'
                 ) {
-                    window.CyberStrikeChatScroll.settleToBottomIfFollowing(18);
+                    window.CsaiChatScroll.settleToBottomIfFollowing(18);
                 } else if (
                     keepFollowingFinalRender &&
-                    window.CyberStrikeChatScroll &&
-                    typeof window.CyberStrikeChatScroll.forceScrollToBottom === 'function'
+                    window.CsaiChatScroll &&
+                    typeof window.CsaiChatScroll.forceScrollToBottom === 'function'
                 ) {
-                    window.CyberStrikeChatScroll.forceScrollToBottom(false);
+                    window.CsaiChatScroll.forceScrollToBottom(false);
                 }
             }
             return true;
@@ -5815,8 +5815,8 @@ async function attachRunningTaskEventStream(conversationId) {
             if (ownsCurrentAttach && window.csTaskReplay && window.csTaskReplay.conversationId === conversationId) {
                 clearCsTaskReplay();
             }
-            if (ownsCurrentAttach && window.CyberStrikeChatScroll && typeof window.CyberStrikeChatScroll.onTaskEventStreamEnd === 'function') {
-                window.CyberStrikeChatScroll.onTaskEventStreamEnd();
+            if (ownsCurrentAttach && window.CsaiChatScroll && typeof window.CsaiChatScroll.onTaskEventStreamEnd === 'function') {
+                window.CsaiChatScroll.onTaskEventStreamEnd();
             }
             if (ownsCurrentAttach) {
                 const currentAssistant = findLastAssistantMessageElInChat();
@@ -5916,7 +5916,7 @@ function isToolGuardBlockedResult(value, depth, allowLegacy) {
     if (typeof value !== 'object') return false;
     if (Array.isArray(value)) return value.some(function (part) { return isToolGuardBlockedResult(part, depth + 1, allowLegacy); });
     if (value.blocked === true || value.status === 'blocked' || value.displayStatus === 'blocked') return true;
-    if (value._meta && value._meta['cyberstrike.ai/blocked'] === true) return true;
+    if (value._meta && value._meta['csai.ai/blocked'] === true) return true;
     if (value.success === true || value.isError === false || value.status === 'completed') allowLegacy = false;
     return ['result', 'error', 'content', 'text', 'resultPreview'].some(function (key) {
         return isToolGuardBlockedResult(value[key], depth + 1, allowLegacy);
@@ -6160,8 +6160,8 @@ async function renderToolCallDetailContent(item) {
     updateToolDetailToggleLabel(item);
 }
 
-if (typeof document !== 'undefined' && !document.__cyberStrikeToolCallDetailToggleBound) {
-    document.__cyberStrikeToolCallDetailToggleBound = true;
+if (typeof document !== 'undefined' && !document.__csaiToolCallDetailToggleBound) {
+    document.__csaiToolCallDetailToggleBound = true;
     document.addEventListener('click', function (event) {
         const target = event.target;
         if (target && target.closest && target.closest('button, a, input, textarea, select, pre, code, .timeline-item-content')) {

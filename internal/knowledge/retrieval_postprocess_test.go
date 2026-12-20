@@ -3,7 +3,7 @@ package knowledge
 import (
 	"testing"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 )
 
 func doc(id, content string, score float64) *Document {

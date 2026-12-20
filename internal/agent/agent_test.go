@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/mcp/builtin"
+	"csai/internal/config"
+	"csai/internal/mcp"
+	"csai/internal/mcp/builtin"
 
 	"go.uber.org/zap"
 )

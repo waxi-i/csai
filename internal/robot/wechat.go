@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/robot/ilink"
+	"csai/internal/config"
+	"csai/internal/robot/ilink"
 
 	"go.uber.org/zap"
 )

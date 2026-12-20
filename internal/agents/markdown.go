@@ -9,7 +9,7 @@ import (
 	"strings"
 	"unicode"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 
 	"gopkg.in/yaml.v3"
 )
@@ -198,7 +198,7 @@ func SlugID(name string) string {
 	return s
 }
 
-// sanitizeAgentAgentID 规范化 Deep 主代理在 Agent 中的 Name：小写 ASCII、数字、连字符，与默认 cyberstrike-deep 一致。
+// sanitizeAgentAgentID 规范化 Deep 主代理在 Agent 中的 Name：小写 ASCII、数字、连字符，与默认 csai-deep 一致。
 func sanitizeAgentAgentID(s string) string {
 	s = strings.TrimSpace(strings.ToLower(s))
 	var b strings.Builder
@@ -212,7 +212,7 @@ func sanitizeAgentAgentID(s string) string {
 	}
 	out := strings.Trim(b.String(), "-")
 	if out == "" {
-		return "cyberstrike-deep"
+		return "csai-deep"
 	}
 	return out
 }

@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"testing"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 
 	"golang.org/x/net/http2"
 )

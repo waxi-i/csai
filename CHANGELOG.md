@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### csai fork：安全加固与容器化部署
+
+- **依赖漏洞清零**：Go 工具链升至 1.26.12，`x/net` v0.65.0、`x/image` v0.49.0、`x/text` v0.45.0、`x/crypto` v0.62.0、MCP go-sdk v1.9.0 等全部升级，`govulncheck` 可达/不可达均为 0；Pi SDK 1.5.2 → 1.10.0 并 override `minimatch`/`semver`，`npm audit` 为 0。
+- **目标范围硬门禁**：移植上游 `TargetScopeGuard`（`internal/project/scope_guard.go`）。项目的 `exclude` 规则在所有工具入口强制拦截，开启 `strict_targets` 后仅允许 `targets` 内目标；接入内置 MCP 工具、外部 MCP 工具和 Pi 本机 `execute`，此前范围仅靠提示词约束。
+- **登录限速防伪造**：新增 `server.trusted_proxies`，默认不信任任何代理，`X-Forwarded-For` 不再能重置限速身份。
+- **浏览器安全头**：全局 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`，TLS 下加 HSTS。
+- **其他修复**：聊天上传限制 100 MiB；数据目录 0700、数据库文件 0600；调试日志不再记录工具参数与输出全文；终端 API 仅允许 sh/bash/zsh/dash/ash/ksh/cmd；impacket 工具仅允许官方示例脚本名；Burp 插件默认校验 TLS 证书（"Trust self-signed cert" 需手动勾选）；`upgrade.sh` 停用。
+- **Docker Compose 部署**：新增多阶段 `Dockerfile`、`docker-compose.yml` 与 `docker/entrypoint.sh`，镜像自包含 Go 服务、预编译 Pi worker、Node、Python venv，以非 root 运行，五个命名卷持久化。
+- **改名兼容**：持久化键（trace 元数据、localStorage、`CYBERSTRIKE_*` 环境变量、`~/.cyberstrike/venvs`、`X-CyberStrike-*` 头）读取时回退旧名，老数据与老部署无需迁移。
+
 ### Added
 
 - 默认 Agent 运行时迁移为 Pi 1.5.2：Go 工具网关继续处理角色、审批、监控与证据；聊天与子代理的模型提案接入 Pi。新增按源码指纹发布的 Node Worker、流式协议、会话恢复和原生工具检索。部署需 Node.js >=22.19；已删除 Eino 内核、模型适配、桥接和全部依赖，运行时仅支持 Pi。

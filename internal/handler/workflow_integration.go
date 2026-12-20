@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"cyberstrike-ai/internal/agentfinalizer"
-	"cyberstrike-ai/internal/config"
-	workflowrunner "cyberstrike-ai/internal/workflow"
+	"csai/internal/agentfinalizer"
+	"csai/internal/config"
+	workflowrunner "csai/internal/workflow"
 
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"

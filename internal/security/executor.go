@@ -12,9 +12,9 @@ import (
 	"sync"
 	"time"
 
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/tooloutput"
+	"csai/internal/config"
+	"csai/internal/mcp"
+	"csai/internal/tooloutput"
 
 	"github.com/creack/pty"
 	"github.com/google/uuid"
@@ -122,7 +122,7 @@ func (e *Executor) buildToolIndex() {
 func (e *Executor) ExecuteTool(ctx context.Context, toolName string, args map[string]interface{}) (*mcp.ToolResult, error) {
 	e.logger.Debug("ExecuteTool被调用",
 		zap.String("toolName", toolName),
-		zap.Any("args", args),
+		zap.Int("argCount", len(args)), // argument values may carry credentials; never log them
 	)
 
 	// 特殊处理：exec工具直接执行系统命令
@@ -266,7 +266,7 @@ func (e *Executor) ExecuteTool(ctx context.Context, toolName string, args map[st
 
 	e.logger.Debug("工具执行成功",
 		zap.String("tool", toolName),
-		zap.String("output", string(output)),
+		zap.Int("outputBytes", len(output)), // output may carry secrets; log size only
 	)
 
 	return &mcp.ToolResult{

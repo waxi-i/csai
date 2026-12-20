@@ -2,10 +2,10 @@ package multiagent
 
 import (
 	"context"
-	"cyberstrike-ai/internal/agent"
-	"cyberstrike-ai/internal/config"
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/reasoning"
+	"csai/internal/agent"
+	"csai/internal/config"
+	"csai/internal/database"
+	"csai/internal/reasoning"
 	"fmt"
 	"go.uber.org/zap"
 )

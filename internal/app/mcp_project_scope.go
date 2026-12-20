@@ -4,8 +4,8 @@ import (
 	"context"
 	"strings"
 
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/mcp"
+	"csai/internal/database"
+	"csai/internal/mcp"
 )
 
 func mcpEffectiveProjectFilter(ctx context.Context, db *database.DB) string {

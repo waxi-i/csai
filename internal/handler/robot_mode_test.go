@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"cyberstrike-ai/internal/config"
+	"csai/internal/config"
 
 	"go.uber.org/zap"
 )

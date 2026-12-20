@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/runlease"
-	"cyberstrike-ai/internal/security"
+	"csai/internal/mcp"
+	"csai/internal/runlease"
+	"csai/internal/security"
 )
 
 func TestTaskCleanupWaitsBeforeReleasingConversation(t *testing.T) {

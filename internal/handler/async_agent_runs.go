@@ -11,9 +11,9 @@ import (
 	"strings"
 	"sync"
 
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/mcp"
-	"cyberstrike-ai/internal/security"
+	"csai/internal/database"
+	"csai/internal/mcp"
+	"csai/internal/security"
 	"github.com/gin-gonic/gin"
 	"go.uber.org/zap"
 )

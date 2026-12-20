@@ -1,19 +1,19 @@
 <div align="center">
-  <img src="images/logo.png" alt="CyberStrikeAI Logo" width="200">
+  <img src="images/logo.png" alt="CSAI Logo" width="200">
 </div>
 
-# CyberStrikeAI
+# CSAI
 
 [中文](README_CN.md) | [English](README.md)
 
-**CyberStrikeAI 是 AI 原生网络安全的智能执行中枢——让意图转化为受治理的行动，让证据沉淀为运营记忆，并让每次行动优化下一次行动。**
+**CSAI 是 AI 原生网络安全的智能执行中枢——让意图转化为受治理的行动，让证据沉淀为运营记忆，并让每次行动优化下一次行动。**
 
-CyberStrikeAI 将规划、执行、人工监督、证据与复盘连接在同一个可审计工作空间中。项目基于 Go 构建，使用 Pi 智能体，融合 MCP 原生工具、RAG 知识、可视化工作流以及攻击链建模与分析能力，面向已获得明确授权的安全任务。
+CSAI 将规划、执行、人工监督、证据与复盘连接在同一个可审计工作空间中。项目基于 Go 构建，使用 Pi 智能体，融合 MCP 原生工具、RAG 知识、可视化工作流以及攻击链建模与分析能力，面向已获得明确授权的安全任务。
 
 **从这里开始：** [快速上手](#快速上手一条命令部署) · [中文文档](docs/zh-CN/README.md) · [安全加固](docs/zh-CN/security-hardening.md)
 
 > [!IMPORTANT]
-> 仅可对自有系统或已获得明确授权的目标使用 CyberStrikeAI。在共享或生产环境启用高风险工具、WebShell 或 C2 前，请先阅读[安全模型](docs/zh-CN/security-model.md)和[安全加固指南](docs/zh-CN/security-hardening.md)。
+> 仅可对自有系统或已获得明确授权的目标使用 CSAI。在共享或生产环境启用高风险工具、WebShell 或 C2 前，请先阅读[安全模型](docs/zh-CN/security-model.md)和[安全加固指南](docs/zh-CN/security-hardening.md)。
 
 ## 界面与集成预览
 
@@ -150,14 +150,14 @@ CyberStrikeAI 将规划、执行、人工监督、证据与复盘连接在同一
 
 可选集成在 `plugins/` 目录下。
 
-- **Burp Suite 插件**：`plugins/burp-suite/cyberstrikeai-burp-extension/`  
-  构建产物：`plugins/burp-suite/cyberstrikeai-burp-extension/dist/cyberstrikeai-burp-extension.jar`  
-  说明文档：`plugins/burp-suite/cyberstrikeai-burp-extension/README.zh-CN.md`
-- **浏览器扩展（Chrome / Edge）**：`plugins/browser-extension/cyberstrikeai-browser-extension/`  
-  在 DevTools 中捕获 Network 流量并发送到 CyberStrikeAI 进行 AI 辅助安全测试，能力与 Burp 插件对齐。  
-  安装：`chrome://extensions/` → 加载已解压 → F12 → **CyberStrikeAI** 标签页  
-  打包产物：`plugins/browser-extension/cyberstrikeai-browser-extension/dist/cyberstrikeai-browser-extension.zip`  
-  说明文档：`plugins/browser-extension/cyberstrikeai-browser-extension/README.zh-CN.md`
+- **Burp Suite 插件**：`plugins/burp-suite/csai-burp-extension/`  
+  构建产物：`plugins/burp-suite/csai-burp-extension/dist/csai-burp-extension.jar`  
+  说明文档：`plugins/burp-suite/csai-burp-extension/README.zh-CN.md`
+- **浏览器扩展（Chrome / Edge）**：`plugins/browser-extension/csai-browser-extension/`  
+  在 DevTools 中捕获 Network 流量并发送到 CSAI 进行 AI 辅助安全测试，能力与 Burp 插件对齐。  
+  安装：`chrome://extensions/` → 加载已解压 → F12 → **CSAI** 标签页  
+  打包产物：`plugins/browser-extension/csai-browser-extension/dist/csai-browser-extension.zip`  
+  说明文档：`plugins/browser-extension/csai-browser-extension/README.zh-CN.md`
 
 ## 工具概览
 
@@ -189,6 +189,7 @@ CyberStrikeAI 将规划、执行、人工监督、证据与复盘连接在同一
 ## 基础使用
 
 ### 快速上手（一条命令部署）
+**Docker（服务器推荐）：** `docker compose up -d --build`，详见[使用 Docker Compose 部署](#使用-docker-compose-部署服务器推荐)。
 
 **环境要求：**
 - Go 1.25+（[下载安装](https://go.dev/dl/)，以 `go.mod` 为准）
@@ -196,8 +197,8 @@ CyberStrikeAI 将规划、执行、人工监督、证据与复盘连接在同一
 
 **一条命令部署：**
 ```bash
-git clone https://github.com/Ed1s0nZ/CyberStrikeAI.git
-cd CyberStrikeAI
+git clone https://github.com/waxi-i/csai.git
+cd CSAI
 chmod +x run.sh && ./run.sh
 ```
 
@@ -215,7 +216,7 @@ chmod +x run.sh && ./run.sh
 2. 打开该地址；默认 HTTPS 使用本地自签证书，首次访问需接受一次浏览器证书提示。
 3. 全新安装时，妥善保存 `ADMIN SETUP REQUIRED` 下仅展示一次的 `admin` 密码，登录后立即修改。
 
-**网络默认：** `run.sh` 会以 **`--https`** 并传入项目根 **`config.yaml`** 启动（本机自签证书，多路流式场景更稳）。只要明文 HTTP 用 **`./run.sh --http`**。生产环境在 **`config.yaml`** 的 **`server.tls_cert_path` / `server.tls_key_path`** 配正式证书（见文件内注释）。手动启动可加 **`--https`** 或环境变量 **`CYBERSTRIKE_HTTPS=1`**；`-config` 写错时程序会在终端提示正确写法。
+**网络默认：** `run.sh` 会以 **`--https`** 并传入项目根 **`config.yaml`** 启动（本机自签证书，多路流式场景更稳）。只要明文 HTTP 用 **`./run.sh --http`**。生产环境在 **`config.yaml`** 的 **`server.tls_cert_path` / `server.tls_key_path`** 配正式证书（见文件内注释）。手动启动可加 **`--https`** 或环境变量 **`CSAI_HTTPS=1`**；`-config` 写错时程序会在终端提示正确写法。
 
 **首次配置：**
 1. **配置 AI 通道**（首次使用前必填）
@@ -258,48 +259,33 @@ chmod +x run.sh && ./run.sh
 go run ./cmd/server --https
 
 # 手动编译
-go build -o cyberstrike-ai ./cmd/server
-./cyberstrike-ai --https
+go build -o csai ./cmd/server
+./csai --https
 ```
 
 若日志出现 `client sent an HTTP request to an HTTPS server`，说明仍有客户端用 **`http://`** 访问只提供 HTTPS 的端口，请改为 **`https://`**。
 
 **说明：** Python 虚拟环境（`venv/`）由 `run.sh` 自动创建和管理。需要 Python 的工具（如 `api-fuzzer`、`http-framework-test` 等）会自动使用该环境。
 
+### 使用 Docker Compose 部署（服务器推荐）
+
+```bash
+docker compose up -d --build      # 构建镜像并在 https://127.0.0.1:8080 启动 CSAI
+docker compose logs -f csai       # 首次启动会打印一次生成的 admin 密码
+docker compose down               # 停止；数据保留在 csai-* 命名卷中
+```
+
+镜像自包含（Go 服务、预编译的 Pi worker、Node、Python venv、常用命令行工具），以非 root 用户运行。持久化状态放在五个命名卷：`config`（config.yaml）、`data`（SQLite 与 TLS 证书）、`chat_uploads`、`log`、`tmp`。默认只绑定 127.0.0.1，建议前置 TLS 反向代理（在 `docker-compose.yml` 中设置 `command: ["--http"]`）；如需直接暴露自签 HTTPS 端口，设置 `CSAI_BIND=0.0.0.0`。C2/WebShell 监听端口默认不发布，需要时自行添加端口映射。
+
 ### 版本升级与兼容性
 
-**优先用平台自带的「一键更新」**（控制台「系统设置 → 一键更新」，或 `./cyberstrike-ai -update` /
-`-check-update` / `-update-rollback`）：它从**更新源仓库**（默认官方仓库，可一处配置改成自己的二开或镜像）
-拉取默认分支的最新代码，快进后重编译并原子换二进制，你的 `roles/skills/tools/agents/data/config.yaml`
-会被原样保留（结果里逐个点名保留了什么，只有 `config.yaml` 的 `version` 字段会随新代码同步，让页头版本号与代码对上），
-本地源码有改动或本地历史与更新源分叉时它会拒绝而不是覆盖。
-详见 [部署指南](docs/zh-CN/deployment.md)。
+**Docker：** `docker compose build && docker compose up -d`。数据卷不受影响；回滚即检出到上一个 tag/commit 后重新构建。
 
-`upgrade.sh` 仍然可用：本目录是 git 工作树时它就是上面那条命令的薄壳；不是 git 工作树（tarball 安装）时
-才回落到"下载 GitHub Release 包 + rsync"的老路径，此时源码仓库由 `--repo owner/name` 或 `GITHUB_REPO`
-决定（都不给才用内置默认值，并会警告说明代码来自哪个仓库）。
+**源码安装：** 使用平台自带的「一键更新」（控制台「系统设置 → 一键更新」，或 `./csai -update` / `-check-update` / `-update-rollback`）。它从**更新源仓库**（`config.yaml` 的 `update.repo`，请指向你自己的 fork）拉取默认分支的最新代码，快进后重编译并原子换二进制，保留 `roles/skills/tools/agents/data/config.yaml`，并在源码被本地修改或历史分叉时拒绝执行。详见[部署指南](docs/zh-CN/deployment.md)。
 
-更新源是 `config.yaml` `update` 段里的一个仓库地址（`repo`），也可以在控制台「一键更新」页填写保存
-（跟随官方仓库、自己的二开、别人的二开或镜像都只是这一处；不写就是官方仓库）；解压安装（目录里没有 git）
-也能在同一页「预览并接入」后进入一键更新。
+`upgrade.sh` 在本 fork 中已禁用：它会用未经校验的上游 tarball 覆盖本地代码。
 
-1. （首次使用）启用脚本：`chmod +x upgrade.sh`
-2. 升级：`./upgrade.sh`（可选参数：`--check`、`--tag vX.Y.Z`、`--repo owner/name`、`--no-venv`、`--yes`）。本地的 `tools/`、`roles/`、`skills/`、`agents/` 会始终保留不被覆盖。
-3. 脚本会备份你的 `config.yaml` 和 `data/`，升级代码，更新 `config.yaml` 的 `version` 字段后重启服务。
-
-推荐的一键指令：
-`chmod +x upgrade.sh && ./upgrade.sh --yes`
-
-如果升级失败：git 工作树里直接 `./cyberstrike-ai -update-rollback`（回到那次更新前的提交与二进制）；
-tarball 安装则从 `.upgrade-backup/` 恢复，或手动拷回 `data/` 和 `config.yaml` 后再运行 `./run.sh`。
-
-依赖/提示（只有 tarball 路径用得到）：
-* 需要 `curl` 或 `wget` 用于下载 GitHub Release 包。
-* 建议/需要 `rsync` 用于安全同步代码。
-* 如果遇到 GitHub API 限流，运行前设置 `export GITHUB_TOKEN="..."` 再执行 `./upgrade.sh`。
-
-⚠️ **升级前必读：** 请查看目标版本的 Release Notes，确认配置、数据库和 API 是否变化。即使只是补丁版本也应先备份，不能仅凭版本号判断兼容性。
-
+⚠️ **升级前：** 请阅读目标版本的发布说明，确认配置、数据库和 API 变更。即使是补丁升级也务必备份。
 
 ## 配置
 
@@ -332,13 +318,13 @@ ai:
 ## 项目结构
 
 ```
-CyberStrikeAI/
+CSAI/
 ├── cmd/                 # Web 服务、MCP stdio 入口及辅助工具
 ├── internal/            # Agent、MCP 核心、路由、C2（`internal/c2`）与执行器
 ├── web/                 # 前端静态资源与模板
 ├── tools/               # YAML 工具目录（含 100+ 示例）
 ├── roles/               # 角色配置文件目录（含 12+ 预设安全测试角色）
-├── skills/              # Agent Skills 目录（SKILL.md + 可选文件；示例 cyberstrike-pi-demo）
+├── skills/              # Agent Skills 目录（SKILL.md + 可选文件；示例 csai-pi-demo）
 ├── agents/              # 多代理 Markdown（orchestrator.md + 子代理 *.md）
 ├── docs/                # 专题文档（部署、配置、安全、API、知识库、C2、WebShell 等）
 ├── images/              # 文档配图
@@ -369,7 +355,7 @@ CyberStrikeAI/
 ## 404星链计划 
 <img src="./images/404StarLinkLogo.png" width="30%">
 
-CyberStrikeAI 现已加入 [404星链计划](https://github.com/knownsec/404StarLink)
+CSAI 现已加入 [404星链计划](https://github.com/knownsec/404StarLink)
 
 ## TCH Top-Ranked Intelligent Pentest Project  
 <div align="left">
@@ -388,13 +374,13 @@ CyberStrikeAI 现已加入 [404星链计划](https://github.com/knownsec/404Star
 <details>
 <summary><strong>企业微信群</strong></summary>
 
-<img src="./images/wecom-group-cyberstrikeai-qr.png" alt="CyberStrikeAI 企业微信群二维码" width="280">
+<img src="./images/wecom-group-csai-qr.png" alt="CSAI 企业微信群二维码" width="280">
 
 </details>
 
 ## 许可证
 
-CyberStrikeAI 采用 **Apache License 2.0** 开源许可。  
+CSAI 采用 **Apache License 2.0** 开源许可。  
 完整条款见仓库根目录 [LICENSE](LICENSE) 文件。
 
 ---
@@ -403,7 +389,7 @@ CyberStrikeAI 采用 **Apache License 2.0** 开源许可。
 
 **本工具仅供教育和授权测试使用！**
 
-CyberStrikeAI 是一个专业的安全测试平台，旨在帮助安全研究人员、渗透测试人员和IT专业人员在**获得明确授权**的情况下进行安全评估和漏洞研究。
+CSAI 是一个专业的安全测试平台，旨在帮助安全研究人员、渗透测试人员和IT专业人员在**获得明确授权**的情况下进行安全评估和漏洞研究。
 
 **使用本工具即表示您同意：**
 - 仅在您拥有明确书面授权的系统上使用此工具

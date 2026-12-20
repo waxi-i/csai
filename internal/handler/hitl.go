@@ -12,8 +12,8 @@ import (
 	"sync"
 	"time"
 
-	"cyberstrike-ai/internal/database"
-	"cyberstrike-ai/internal/multiagent"
+	"csai/internal/database"
+	"csai/internal/multiagent"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"

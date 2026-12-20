@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"cyberstrike-ai/internal/database"
+	"csai/internal/database"
 	"go.uber.org/zap"
 )
 

@@ -79,11 +79,25 @@ func (h *TerminalHandler) RunCommand(c *gin.Context) {
 	}
 
 	shell := req.Shell
-	if shell == "" {
-		if runtime.GOOS == "windows" {
+	// Only a fixed set of shells may be selected; a client-supplied binary path
+	// would otherwise let the request run an arbitrary program instead of a shell.
+	shell = strings.ToLower(filepath.Base(strings.TrimSpace(shell)))
+	if runtime.GOOS == "windows" {
+		switch shell {
+		case "", "cmd", "cmd.exe":
 			shell = "cmd"
-		} else {
+		default:
+			c.JSON(http.StatusBadRequest, gin.H{"error": "不支持的 shell，仅支持 cmd"})
+			return
+		}
+	} else {
+		switch shell {
+		case "":
 			shell = "sh"
+		case "sh", "bash", "zsh", "dash", "ash", "ksh":
+		default:
+			c.JSON(http.StatusBadRequest, gin.H{"error": "不支持的 shell，仅支持 sh/bash/zsh/dash/ash/ksh"})
+			return
 		}
 	}
 

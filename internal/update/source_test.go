@@ -17,7 +17,7 @@ import (
 
 func TestValidRemoteURL(t *testing.T) {
 	yes := []string{
-		"https://github.com/waxi-i/csai.git",
+		"https://github.com/example/csai.git",
 		"http://example.com/x.git",
 		"ssh://git@example.com/x.git",
 		"git://example.com/x.git",
@@ -47,7 +47,9 @@ func TestValidRemoteURL(t *testing.T) {
 	}
 }
 
-func TestDefaultRepoIsTheOfficialRepository(t *testing.T) {
+// This build ships no built-in update source: an unconfigured install reports
+// "not configured" instead of silently tracking somebody else's repository.
+func TestNoDefaultRepoRequiresConfiguration(t *testing.T) {
 	requireGit(t)
 	tr := newTree(t)
 
@@ -55,12 +57,11 @@ func TestDefaultRepoIsTheOfficialRepository(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if snap.Repo != DefaultRepoURL || snap.RepoConfigured {
-		t.Fatalf("repo = %q configured=%v, want the official default %q without configuration",
-			snap.Repo, snap.RepoConfigured, DefaultRepoURL)
+	if snap.Repo != "" || snap.RepoConfigured || DefaultRepoURL != "" {
+		t.Fatalf("repo = %q configured=%v default=%q, want no built-in source", snap.Repo, snap.RepoConfigured, DefaultRepoURL)
 	}
-	if DefaultRepoURL != "https://github.com/waxi-i/csai.git" {
-		t.Errorf("DefaultRepoURL = %q, want the official repository", DefaultRepoURL)
+	if !strings.Contains(snap.CheckError, "未配置更新源") {
+		t.Fatalf("CheckError = %q, want the not-configured hint", snap.CheckError)
 	}
 }
 

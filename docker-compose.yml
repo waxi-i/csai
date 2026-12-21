@@ -3,7 +3,8 @@ name: csai
 services:
   csai:
     build: .
-    image: ghcr.io/waxi-i/csai:latest
+    # 默认本地构建；从 GHCR 拉取：CSAI_IMAGE=ghcr.io/<owner>/csai:latest docker compose pull
+    image: ${CSAI_IMAGE:-csai:local}
     container_name: csai
     restart: unless-stopped
     ports:

@@ -69,11 +69,14 @@ html[data-theme="dark"] {
     --close-btn-bg-active: #243044;
 }
 
-/* ---- 临时隐藏的侧栏入口：安全防护 / WebShell 管理 / C2 ----
+/* ---- 临时隐藏：侧栏 安全防护 / WebShell 管理 / C2，设置页 一键更新 ----
    恢复显示：删除下面这段即可（路由仍可用，只是菜单不显示） */
 .nav-item[data-page="security"],
 .nav-item[data-page="webshell"],
-.nav-item[data-page="c2"] {
+.nav-item[data-page="c2"],
+/* 设置页 → 一键更新（容器部署用 docker compose pull 升级） */
+.settings-nav-item[data-section="update"],
+#settings-section-update {
     display: none !important;
 }
 

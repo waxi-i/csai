@@ -35,10 +35,10 @@ import (
 // Binary is the default executable name an update replaces.
 const Binary = "csai"
 
-// DefaultRepoURL is where an installation updates from unless config.yaml says
-// otherwise. Keeping the official repository as the default is what makes the feature
-// work with no configuration at all; forks and mirrors change this one value.
-const DefaultRepoURL = "https://github.com/waxi-i/csai.git"
+// DefaultRepoURL is the built-in update source. Empty: this build ships none, so the
+// one-click update stays inactive until an operator sets update.repo in config.yaml
+// (container deployments upgrade with `docker compose pull` instead).
+const DefaultRepoURL = ""
 
 // urlRefNamespace is where a fetch parks its remote-tracking ref. A fixed name no
 // remote can shadow keeps every installation reading the same shape.
@@ -276,7 +276,16 @@ func Status(ctx context.Context, opts Options) (*Snapshot, error) {
 		LocalChanges:    []Change{},
 		BlockingChanges: []Change{},
 	}
-	if !ValidRemoteURL(snap.Repo) {
+	// No built-in source: local state (binary, branch, pending build) is still
+	// reported, but every check message yields to the not-configured hint.
+	noSource := strings.TrimSpace(snap.Repo) == ""
+	done := func(s *Snapshot, err error) (*Snapshot, error) {
+		if noSource && s != nil {
+			s.CheckError = "未配置更新源：请在 config.yaml 的 update.repo 填写仓库地址；容器部署请用 docker compose pull 更新"
+		}
+		return s, err
+	}
+	if !noSource && !ValidRemoteURL(snap.Repo) {
 		snap.CheckError = "配置的更新源仓库地址不合法（只允许 https/http/ssh/git/file:// 或本机绝对路径）"
 		return snap, nil
 	}
@@ -288,12 +297,12 @@ func Status(ctx context.Context, opts Options) (*Snapshot, error) {
 		snap.CheckError = "这个目录不是 git 工作树：可以先配置更新源仓库再接入，或按发布包方式更新"
 		snap.GoToolchain, snap.CanBuild = toolchain(ctx, root)
 		snap.HasBinary = fileExists(filepath.Join(root, opts.binaryName()))
-		return snap, nil
+		return done(snap, nil)
 	}
 	snap.Installed = true
 	if err := repositoryRoot(ctx, root); err != nil {
 		snap.CheckError = err.Error()
-		return snap, nil
+		return done(snap, nil)
 	}
 
 	for _, q := range []struct {
@@ -314,7 +323,7 @@ func Status(ctx context.Context, opts Options) (*Snapshot, error) {
 	snap.LocalChanges, snap.BlockingChanges, changeErr = localChanges(ctx, root)
 	if changeErr != nil {
 		snap.CheckError = "无法检查本地改动：" + changeErr.Error()
-		return snap, nil
+		return done(snap, nil)
 	}
 	snap.GoToolchain, snap.CanBuild = toolchain(ctx, root)
 	bin := filepath.Join(root, opts.binaryName())
@@ -332,7 +341,7 @@ func Status(ctx context.Context, opts Options) (*Snapshot, error) {
 		snap.RollbackPending = true
 		snap.RollbackTo = pending.State.PreviousCommit
 	}
-	return snap, nil
+	return done(snap, nil)
 }
 
 // sourceRef is the remote-tracking ref a status or an update compares against.

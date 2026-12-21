@@ -3,17 +3,17 @@ name: csai
 services:
   csai:
     build: .
-    image: csai:local
+    image: ghcr.io/waxi-i/csai:latest
     container_name: csai
     restart: unless-stopped
     ports:
-      - "0.0.0.0:18080:8080"   # 暴露到外网改成 0.0.0.0:8080:8080，或前置 TLS 反代
+      - "0.0.0.0:18080:8080"
     environment:
       TZ: Asia/Shanghai
     volumes:
-      - ./config:/app/config       # config.yaml（含 API key）
-      - ./data:/app/data           # SQLite、TLS 证书
+      - ./config:/app/config
+      - ./data:/app/data
       - ./uploads:/app/chat_uploads
       - ./tmp:/app/tmp
     cap_add:
-      - NET_RAW                  # nmap SYN 扫描需要
+      - NET_RAW # nmap SYN 扫描需要

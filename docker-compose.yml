@@ -11,15 +11,9 @@ services:
     environment:
       TZ: Asia/Shanghai
     volumes:
-      - config:/app/config       # config.yaml（含 API key）
-      - data:/app/data           # SQLite、TLS 证书
-      - uploads:/app/chat_uploads
-      - tmp:/app/tmp
+      - ./config:/app/config       # config.yaml（含 API key）
+      - ./data:/app/data           # SQLite、TLS 证书
+      - ./uploads:/app/chat_uploads
+      - ./tmp:/app/tmp
     cap_add:
       - NET_RAW                  # nmap SYN 扫描需要
-
-volumes:
-  config:
-  data:
-  uploads:
-  tmp:

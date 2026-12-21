@@ -82,3 +82,9 @@ desktop.ini
 
 # Burp extension: user-provided compile dependency (see build.sh)
 plugins/burp-suite/csai-burp-extension/lib/
+
+# Docker bind-mount directories
+data/
+config/
+uploads/
+tmp/

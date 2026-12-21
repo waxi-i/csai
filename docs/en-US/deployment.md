@@ -87,7 +87,7 @@ or a mirror): fetch, fast-forward, `go build`, atomic binary swap (the old binar
 `csai.prev`), while operator content - `roles/ skills/ tools/ agents/ knowledge_base/
 data/ config.yaml` - is put aside and restored, and the result names every file it kept. When source
 is modified locally or the local history has diverged from the source it refuses and says why
-instead of forcing. See [the developer guide](developer-guide.md) for the full semantics.
+instead of forcing. See the developer guide for the full semantics.
 
 On macOS and Linux, when started from the `csai` binary alongside its config, the console
 defaults to switching to the new binary after a successful build. The old service remains available

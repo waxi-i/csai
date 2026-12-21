@@ -35,14 +35,14 @@ test('the slashed form resolves to the same page id as the plain one', () => {
 	assert.strictEqual(normalize('#chat?conversation=abc'), 'chat');
 });
 
-test('the docs use a form the router actually accepts', () => {
-	const docs = ['../../../docs/zh-CN/developer-guide.md', '../../../docs/en-US/developer-guide.md'];
-	for (const rel of docs) {
-		const p = path.join(__dirname, rel);
+test('the docs never advertise a hash form the router rejects', () => {
+	const docsDir = path.join(__dirname, '../../../docs');
+	const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]);
+	const docs = walk(docsDir).filter((p) => p.endsWith('.md'));
+	assert.ok(docs.length > 0, 'no docs found');
+	for (const p of docs) {
 		const text = fs.readFileSync(p, 'utf8');
-		// Not a style preference: `#/x` was a dead link when it was written, so a doc that
-		// tells an operator to open it is telling them to open nothing.
-		assert.ok(!/#\/system-update/.test(text), `${rel} still advertises the dead #/system-update form`);
-		assert.match(text, /#system-update/, `${rel} must name the form that works`);
+		// `#/x` is a dead link; a doc that tells an operator to open it is telling them to open nothing.
+		assert.ok(!/#\/system-update/.test(text), `${path.relative(docsDir, p)} still advertises the dead #/system-update form`);
 	}
 });

@@ -250,7 +250,7 @@ chat:read / chat:write
 optional project, vulnerability, and knowledge permissions
 ```
 
-`admin` can be used as a robot service account, but exact sender allowlisting still applies. Every allowlisted sender receives full permissions and shares admin-owned data. See the [Robot guide](robot.md).
+`admin` can be used as a robot service account, but exact sender allowlisting still applies. Every allowlisted sender receives full permissions and shares admin-owned data. See the Robot guide.
 
 ---
 
@@ -371,7 +371,7 @@ Role permission or scope changes revoke that role's members' sessions. Affected 
 
 ### The built-in `admin` password is lost
 
-Prefer resetting it from another administrator account with `rbac:write`. If no administrator session is available, follow the [administrator password recovery procedure](troubleshooting.md#recover-a-forgotten-admin-password) on the server.
+Prefer resetting it from another administrator account with `rbac:write`. If no administrator session is available, follow the administrator password recovery procedure on the server.
 
 ### A global mutation is denied despite `write`
 

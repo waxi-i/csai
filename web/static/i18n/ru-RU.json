@@ -56,7 +56,6 @@
   "header": {
     "title": "CSAI",
     "apiDocs": "Документация API",
-    "github": "GitHub",
     "logout": "Выйти",
     "language": "Язык интерфейса",
     "backToDashboard": "К обзору",

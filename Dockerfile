@@ -29,7 +29,7 @@ RUN go build -trimpath -ldflags="-s -w" -o /out/csai ./cmd/server
 FROM ${RUNTIME_IMAGE}
 ARG PIP_INDEX_URL=https://pypi.org/simple
 ENV DEBIAN_FRONTEND=noninteractive \
-    TZ=Asia/Shanghai \
+    TZ=Asia/Singapore \
     GIN_MODE=release \
     CSAI_ROOT=/app \
     VIRTUAL_ENV=/opt/venv \

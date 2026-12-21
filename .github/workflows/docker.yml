@@ -3,13 +3,17 @@ name: docker
 # 推送到 main（或打 tag）时构建镜像并推到 GHCR：
 #   ghcr.io/<owner>/csai:latest        main 分支
 #   ghcr.io/<owner>/csai:v1.8.1        tag v*
-#   ghcr.io/<owner>/csai:sha-abc1234   每次 commit
+#   ghcr.io/<owner>/csai:20261221-183001  main 每次构建（新加坡时间）
 # 服务器只需 docker compose pull && docker compose up -d
 on:
   push:
     branches: [main]
     tags: ["v*"]
   workflow_dispatch:
+
+# 全局时区：镜像 tag、日志时间戳都用它（IANA 名称）
+env:
+  TZ: Asia/Singapore
 
 permissions:
   contents: read
@@ -37,10 +41,11 @@ jobs:
         id: meta
         with:
           images: ${{ steps.img.outputs.name }}
+          # 标签：latest（固定指向 main 最新）+ 构建日期时间（新加坡时间，如 20261221-1830）+ 版本 tag
           tags: |
             type=raw,value=latest,enable={{is_default_branch}}
+            type=raw,value={{date 'YYYYMMDD-HHmmss' tz='${{ env.TZ }}'}},enable={{is_default_branch}}
             type=ref,event=tag
-            type=sha,prefix=sha-,enable={{is_default_branch}}
 
       - uses: docker/build-push-action@v6
         with:
@@ -51,6 +56,7 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
           platforms: linux/amd64
+          provenance: false   # 不生成 attestation 清单，包页面少一个 unknown/unknown 条目
           build-args: |
             GOPROXY=https://proxy.golang.org,direct
             PIP_INDEX_URL=https://pypi.org/simple

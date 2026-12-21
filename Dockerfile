@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1.7
 # CSAI server image.
-#   build:  docker compose build        run:  docker compose up -d
+#   docker compose up -d --build
 # Stages: pi-runtime (Node worker) -> go-builder (server) -> runtime.
 ARG GO_IMAGE=golang:1.26-bookworm
 ARG NODE_IMAGE=node:22-bookworm-slim

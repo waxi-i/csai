@@ -1,31 +1,25 @@
+# CSAI — docker compose up -d --build
+name: csai
 services:
   csai:
     build: .
     image: csai:local
     container_name: csai
     restart: unless-stopped
-    # Bind to localhost by default; put a reverse proxy (TLS) in front, or set CSAI_BIND=0.0.0.0.
     ports:
-      - "${CSAI_BIND:-127.0.0.1}:8080:8080"
+      - "127.0.0.1:8080:8080"   # 暴露到外网改成 0.0.0.0:8080:8080，或前置 TLS 反代
     environment:
-      TZ: ${TZ:-Asia/Shanghai}
-      # CSAI_HTTPS=1 forces HTTPS even if config disables TLS. Default config already uses
-      # HTTPS with a self-signed cert; for plain HTTP behind a TLS proxy use: command: ["--http"]
-      CSAI_HTTPS: ${CSAI_HTTPS:-}
+      TZ: Asia/Shanghai
     volumes:
-      - csai-config:/app/config
-      - csai-data:/app/data
-      - csai-uploads:/app/chat_uploads
-      - csai-log:/app/log
-      - csai-tmp:/app/tmp
+      - config:/app/config       # config.yaml（含 API key）
+      - data:/app/data           # SQLite、TLS 证书
+      - uploads:/app/chat_uploads
+      - tmp:/app/tmp
     cap_add:
-      - NET_RAW # nmap / raw-socket tools
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - NET_RAW                  # nmap SYN 扫描需要
 
 volumes:
-  csai-config:
-  csai-data:
-  csai-uploads:
-  csai-log:
-  csai-tmp:
+  config:
+  data:
+  uploads:
+  tmp:

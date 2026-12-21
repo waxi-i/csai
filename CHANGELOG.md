@@ -9,7 +9,7 @@
 - **登录限速防伪造**：新增 `server.trusted_proxies`，默认不信任任何代理，`X-Forwarded-For` 不再能重置限速身份。
 - **浏览器安全头**：全局 `X-Content-Type-Options`、`X-Frame-Options`、`Referrer-Policy`、`Permissions-Policy`，TLS 下加 HSTS。
 - **其他修复**：聊天上传限制 100 MiB；数据目录 0700、数据库文件 0600；调试日志不再记录工具参数与输出全文；终端 API 仅允许 sh/bash/zsh/dash/ash/ksh/cmd；impacket 工具仅允许官方示例脚本名；Burp 插件默认校验 TLS 证书（"Trust self-signed cert" 需手动勾选）；`upgrade.sh` 停用。
-- **Docker Compose 部署**：新增多阶段 `Dockerfile`、`docker-compose.yml` 与 `docker/entrypoint.sh`，镜像自包含 Go 服务、预编译 Pi worker、Node、Python venv，以非 root 运行，五个命名卷持久化。
+- **Docker Compose 部署**：新增多阶段 `Dockerfile`、`docker-compose.yml`、`.dockerignore` 与 `docker/entrypoint.sh`，镜像自包含 Go 服务、预编译 Pi worker、Node、Python venv，以非 root 运行，五个命名卷持久化。
 - **改名兼容**：持久化键（trace 元数据、localStorage、`CYBERSTRIKE_*` 环境变量、`~/.cyberstrike/venvs`、`X-CyberStrike-*` 头）读取时回退旧名，老数据与老部署无需迁移。
 
 ### Added

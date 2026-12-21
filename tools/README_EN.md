@@ -493,6 +493,5 @@ parameters:
 
 ## Related Documents
 
-- Main project README: see `README.md` in the project root.
 - Tool list: all YAML configs under `tools/`.
 - API: see the main README for API details.

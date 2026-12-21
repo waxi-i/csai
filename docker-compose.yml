@@ -7,7 +7,7 @@ services:
     container_name: csai
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8080:8080"   # 暴露到外网改成 0.0.0.0:8080:8080，或前置 TLS 反代
+      - "0.0.0.0:18080:8080"   # 暴露到外网改成 0.0.0.0:8080:8080，或前置 TLS 反代
     environment:
       TZ: Asia/Shanghai
     volumes:

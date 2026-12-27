@@ -14,6 +14,7 @@ import (
 
 	"csai/internal/database"
 	"csai/internal/multiagent"
+	"csai/internal/security"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -572,7 +573,7 @@ func (m *HITLManager) waitDecision(ctx context.Context, p *pendingInterrupt, tim
 	select {
 	case d := <-p.decideCh:
 		// 只有 review_edit 模式允许改参；其他模式一律忽略 edited arguments
-		if p.Mode != "review_edit" && len(d.EditedArguments) > 0 {
+		if p.Mode != "review_edit" {
 			d.EditedArguments = nil
 		}
 		_, _ = m.db.Exec(`UPDATE hitl_interrupts SET status='decided', decision=?, decision_comment=?, decided_at=?, decided_by='human' WHERE id=?`,
@@ -941,7 +942,8 @@ func (h *AgentHandler) interceptHITLForAgentTool(runCtx context.Context, cancelR
 	if d.Decision == "reject" {
 		return arguments, multiagent.NewHumanRejectError(d.Comment)
 	}
-	if len(d.EditedArguments) > 0 {
+	// nil means "not edited"; an empty object means every argument was removed.
+	if d.EditedArguments != nil {
 		edited, mErr := json.Marshal(d.EditedArguments)
 		if mErr == nil {
 			return string(edited), nil
@@ -1010,7 +1012,10 @@ func (h *AgentHandler) UpsertHITLConversationConfig(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	if h.hitlWhitelistSaver != nil && len(req.SensitiveTools) > 0 {
+	// 全局白名单影响所有用户：仅全局范围可写入 config.yaml，其余只保存到本会话。
+	session, ok := security.CurrentSession(c)
+	canWriteGlobal := ok && session.ScopeFor("hitl:write") == database.RBACScopeAll
+	if canWriteGlobal && h.hitlWhitelistSaver != nil && len(req.SensitiveTools) > 0 {
 		if err := h.hitlWhitelistSaver.MergeHitlToolWhitelistIntoConfig(req.SensitiveTools); err != nil {
 			h.logger.Warn("HITL 会话配置已保存，但合并工具白名单到 config.yaml 失败", zap.Error(err))
 			c.JSON(http.StatusInternalServerError, gin.H{

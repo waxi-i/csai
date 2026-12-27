@@ -379,16 +379,25 @@ func (r *piRun) run(ctx context.Context, message string) (*RunResult, error) {
 				return agentruntime.ToolResult{}, err
 			}
 			if edited != "" {
-				if err = json.Unmarshal([]byte(edited), &call.Arguments); err != nil {
+				// Decode into a fresh map: the edit replaces the arguments, so
+				// keys the reviewer removed must not survive.
+				var approved map[string]any
+				if err = json.Unmarshal([]byte(edited), &approved); err != nil {
 					return agentruntime.ToolResult{}, fmt.Errorf("invalid approved tool arguments: %w", err)
 				}
+				call.Arguments = approved
 			}
 		}
 		progress("tool_call", "", map[string]any{"toolName": call.Name, "toolCallId": call.ID, "providerToolCallId": call.ProviderID, "arguments": call.Arguments})
 		var result agentruntime.ToolResult
 		var err error
 		if localNames[call.Name] {
-			result, err = r.executePiLocal(callCtx, call)
+			// Checked after HITL so reviewer-edited arguments are what gets inspected.
+			if reason, blocked := r.ag.CheckLocalToolGuard(call.Name, call.Arguments); blocked {
+				result = agentruntime.ToolResult{Content: reason, IsError: true}
+			} else {
+				result, err = r.executePiLocal(callCtx, call)
+			}
 		} else if extraNames[call.Name] {
 			result, err = r.extraExecute(callCtx, call)
 		} else {

@@ -84,6 +84,15 @@ func (s *Server) SetToolGuard(guard *toolguard.Manager) {
 	s.mu.Unlock()
 }
 
+// CheckToolGuard applies the runtime safety rules to tools that run outside
+// CallTool (agent host tools). It returns nil when the call is allowed.
+func (s *Server) CheckToolGuard(toolName string, args map[string]interface{}) *ToolResult {
+	if s == nil {
+		return nil
+	}
+	return s.checkToolGuard(toolName, args)
+}
+
 func (s *Server) checkToolGuard(toolName string, args map[string]interface{}) *ToolResult {
 	s.mu.RLock()
 	guard := s.toolGuard

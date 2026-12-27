@@ -8,15 +8,14 @@ import (
 
 const toolSearchToolName = "tool_search"
 
-// HitlExemptMetaTools 为 HITL 内置免审批工具：包括编排/元工具，以及模型输出修复链路依赖的 write_file。
+// HitlExemptMetaTools 为 HITL 内置免审批工具：仅编排/元工具。
 // tool_search 必须免审批，否则其 HITL 拒绝结果与 Agent toolsearch 中间件不兼容（会硬崩 ChatModel）；
-// write_file 必须免审批，否则长脚本或请求体无法先安全落盘，模型输出修复链路会被再次阻塞。
+// write_file 等能写宿主机文件的工具不得内置免审批（可改写 config.yaml、工具定义等）。
 var HitlExemptMetaTools = []string{
 	toolSearchToolName,
 	"skill",
 	"task",
 	"write_todos",
-	"write_file",
 	"transfer_to_agent",
 	"exit",
 	"TaskCreate",

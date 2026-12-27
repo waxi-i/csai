@@ -759,6 +759,18 @@ func (a *Agent) ToolsForRole(roleTools []string) []Tool {
 	return a.getAvailableTools(roleTools)
 }
 
+// CheckLocalToolGuard reports why the safety rules block a host tool call.
+func (a *Agent) CheckLocalToolGuard(toolName string, args map[string]interface{}) (string, bool) {
+	if a == nil {
+		return "", false
+	}
+	blocked := a.mcpServer.CheckToolGuard(toolName, args)
+	if blocked == nil {
+		return "", false
+	}
+	return mcp.ToolResultPlainText(blocked), true
+}
+
 // ExecuteMCPToolForConversation 在指定会话上下文中执行 MCP 工具（行为与主 Agent 循环中的工具调用一致，如自动注入 conversation_id）。
 func (a *Agent) ExecuteMCPToolForConversation(ctx context.Context, conversationID, toolName string, args map[string]interface{}) (*ToolExecutionResult, error) {
 	ctx = withAgentConversationID(ctx, conversationID)

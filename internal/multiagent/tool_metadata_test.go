@@ -46,7 +46,6 @@ func TestMergeHitlExemptMetaTools_includesBuiltInExemptTools(t *testing.T) {
 		t.Fatalf("tool_search missing from %v", merged)
 	}
 	foundBuiltInTools := map[string]bool{
-		"write_file":          false,
 		"upsert_project_fact": false,
 		"get_project_fact":    false,
 	}
@@ -59,6 +58,15 @@ func TestMergeHitlExemptMetaTools_includesBuiltInExemptTools(t *testing.T) {
 	for name, found := range foundBuiltInTools {
 		if !found {
 			t.Fatalf("%s missing from %v", name, merged)
+		}
+	}
+}
+
+func TestMergeHitlExemptMetaTools_neverExemptsFileWrites(t *testing.T) {
+	for _, name := range MergeHitlExemptMetaTools(nil) {
+		switch strings.ToLower(name) {
+		case "write_file", "edit_file", "execute", "exec":
+			t.Fatalf("%s must not be exempt from approval by default", name)
 		}
 	}
 }

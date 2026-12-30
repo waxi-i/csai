@@ -300,3 +300,48 @@ func TestUpdateApplyIsItsOwnPermissionFromReadingTheVersion(t *testing.T) {
 		}
 	}
 }
+
+func TestRBACMiddlewareAttackSurface(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	all := []string{"attacksurface:read", "attacksurface:write", "attacksurface:execute", "attacksurface:config"}
+	for _, tc := range []struct{ method, path, permission string }{
+		{http.MethodGet, "/api/attack-surface/overview", all[0]},
+		{http.MethodGet, "/api/attack-surface/policy", all[0]},
+		{http.MethodPut, "/api/attack-surface/exposures/:id", all[1]},
+		{http.MethodPost, "/api/attack-surface/assets", all[1]},
+		{http.MethodPost, "/api/attack-surface/runs", all[2]},
+		{http.MethodPost, "/api/attack-surface/runs/:id/cancel", all[2]},
+		{http.MethodPut, "/api/attack-surface/policy", all[3]},
+		{http.MethodDelete, "/api/attack-surface/accounts/:id", all[3]},
+		{http.MethodPost, "/api/attack-surface/sources/:id/test", all[3]},
+		{http.MethodPost, "/api/attack-surface/accounts/:id/test", all[3]},
+		{http.MethodGet, "/api/attack-surface/connections", all[3]},
+		{http.MethodPost, "/api/attack-surface/connections", all[3]},
+		{http.MethodPut, "/api/attack-surface/connections/:id", all[3]},
+		{http.MethodDelete, "/api/attack-surface/connections/:id", all[3]},
+	} {
+		call := func(scope string, permissions map[string]bool) int {
+			router := gin.New()
+			router.Use(func(c *gin.Context) {
+				c.Set(ContextSessionKey, Session{UserID: "u1", Permissions: permissions, Scope: scope})
+			}, RBACMiddleware(&database.DB{}))
+			router.Handle(tc.method, tc.path, func(c *gin.Context) { c.Status(http.StatusOK) })
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, httptest.NewRequest(tc.method, tc.path, nil))
+			return w.Code
+		}
+		if code := call(database.RBACScopeAll, map[string]bool{tc.permission: true}); code != http.StatusOK {
+			t.Errorf("%s %s with %s = %d", tc.method, tc.path, tc.permission, code)
+		}
+		others := map[string]bool{}
+		for _, p := range all {
+			others[p] = p != tc.permission
+		}
+		if code := call(database.RBACScopeAll, others); code != http.StatusForbidden {
+			t.Errorf("%s %s without %s = %d", tc.method, tc.path, tc.permission, code)
+		}
+		if code := call(database.RBACScopeAssigned, map[string]bool{tc.permission: true}); code != http.StatusForbidden {
+			t.Errorf("%s %s with assigned scope = %d", tc.method, tc.path, code)
+		}
+	}
+}

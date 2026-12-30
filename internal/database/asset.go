@@ -191,6 +191,13 @@ func assetValidationErrorf(format string, args ...interface{}) error {
 	return &AssetValidationError{Message: fmt.Sprintf(format, args...)}
 }
 
+// PrepareAsset normalizes and validates an asset, so that a caller with a large
+// batch can drop bad rows before UpsertAssets rejects the whole batch.
+func PrepareAsset(a *Asset) error {
+	normalizeAsset(a)
+	return validateAsset(a)
+}
+
 func validateAsset(a *Asset) error {
 	if a == nil {
 		return assetValidationErrorf("资产不能为空")
@@ -573,6 +580,7 @@ const assetVulnerabilityMatchExpr = `(
 	OR (COALESCE(assets.last_scan_task_id,'')<>'' AND EXISTS (
 		SELECT 1 FROM batch_tasks bt WHERE bt.id=assets.last_scan_task_id AND bt.conversation_id=v.conversation_id
 	))
+	OR v.id IN (SELECT ase.vulnerability_id FROM attack_surface_exposures ase WHERE ase.asset_id=assets.id AND ase.vulnerability_id<>'')
 )`
 
 const assetVulnerabilityCountExpr = `(SELECT COUNT(DISTINCT v.id) FROM vulnerabilities v WHERE ` + assetVulnerabilityMatchExpr + `)`
@@ -695,7 +703,7 @@ func (db *DB) RefreshAssetRiskCache(assetID string) error {
 	if err := db.QueryRow("SELECT "+assetEffectiveLastScanExpr+" FROM assets WHERE assets.id=?", assetID).Scan(&lastScan); err != nil {
 		return fmt.Errorf("刷新资产扫描状态失败: %w", err)
 	}
-	level := assetRiskLevelFromScore(score, lastScan != nil)
+	level := assetRiskLevelFromScore(score, lastScan != nil || score > 0)
 	if _, err := db.Exec(`UPDATE assets SET vulnerability_count=?, risk_score=?, risk_level=? WHERE id=?`, count, score, level, assetID); err != nil {
 		return fmt.Errorf("更新资产风险缓存失败: %w", err)
 	}
@@ -779,6 +787,9 @@ func (db *DB) RefreshAssetRiskCacheForConversations(conversationIDs ...string) e
 func (db *DB) refreshAssetRiskCacheForConversationsBestEffort(conversationIDs ...string) {
 	if err := db.RefreshAssetRiskCacheForConversations(conversationIDs...); err != nil && db.logger != nil {
 		db.logger.Warn("刷新资产风险缓存失败", zap.Error(err))
+	}
+	if err := db.refreshExposureAssetRisk(); err != nil && db.logger != nil {
+		db.logger.Warn("刷新暴露点关联资产风险失败", zap.Error(err))
 	}
 }
 

@@ -20,7 +20,7 @@
     // Explicitly opt long forms and inspectable records into the shared surface.
     // Short confirmations/selectors retain their existing centered-dialog behavior.
     const DRAWER_IDS = new Set([
-        'asset-detail-modal', 'asset-editor-modal', 'asset-import-modal', 'asset-bulk-edit-modal',
+        'as-drawer', 'asset-detail-modal', 'asset-editor-modal', 'asset-import-modal', 'asset-bulk-edit-modal',
         'vulnerability-inspector', 'vulnerability-modal', 'vulnerability-retest-modal',
         'batch-queue-detail-modal', 'batch-manage-modal', 'batch-import-modal',
         'mcp-detail-modal', 'external-mcp-modal', 'attack-chain-modal',

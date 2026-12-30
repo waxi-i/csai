@@ -1,0 +1,42 @@
+# 资产暴露管理的资产数据源：从资产管理平台的 MySQL 只读取资产。用法：
+#   1. 复制为 asset_sources.yaml，放在 config.yaml 同一目录（Docker 为 ./config/）
+#   2. chmod 600 asset_sources.yaml
+#   3. 在页面「数据接入」里点「测试」，确认数量后再同步；保存后立即生效，不用重启
+#
+# 请为 CSAI 单独建只读账号，只授权用到的表，例如：
+#   CREATE USER 'csai_ro'@'CSAI的出口IP' IDENTIFIED BY '...' REQUIRE SSL;
+#   GRANT SELECT ON resource.cloud_list_new TO 'csai_ro'@'CSAI的出口IP';
+#   GRANT SELECT ON resource.domain TO 'csai_ro'@'CSAI的出口IP';
+sources:
+  - id: resource               # 唯一标识，之后不要改
+    name: 资产管理平台
+    type: mysql
+    host: ${ASSET_DB_HOST}     # 整个值可写成 ${环境变量名}
+    port: 3306
+    database: resource
+    username: ${ASSET_DB_USER}
+    password: ${ASSET_DB_PASSWORD}
+    tls: required              # required 加密但不校验证书 | verify 加密并校验 | off 明文，仅限内网
+    import: true               # 同时写入资产库（只写公网 IP 和域名）
+    scan: false                # 改为 true 表示授权 CSAI 对这些公网资产做外部探测
+    # 每条查询用 AS 把列对应到 CSAI 字段。address 必填，可以是 IP、域名、host:port、URL 或逗号分隔的列表。
+    # 可选：resource_id resource_type name provider account region
+    #       responsible_person department business_system environment criticality tags
+    queries:
+      # cloud_list_new 是每天重建的当前快照。不要用 cloud_list：它只增不减，含大量已释放的 IP。
+      - name: cloud
+        sql: |
+          SELECT id AS resource_id, Type AS resource_type, Account AS account, region, name,
+                 public_ip AS address,
+                 CASE WHEN Account LIKE 'ali%' THEN 'aliyun'
+                      WHEN Account LIKE 'hw%' THEN 'huawei'
+                      WHEN Account LIKE 'aws%' THEN 'aws'
+                      ELSE '' END AS provider
+          FROM cloud_list_new
+          WHERE public_ip <> '' AND updated_at >= NOW() - INTERVAL 3 DAY
+      - name: domain
+        sql: |
+          SELECT id AS resource_id, 'domain' AS resource_type, account, domain AS address,
+                 domain AS name, owner AS responsible_person
+          FROM domain
+          WHERE status = 'active'

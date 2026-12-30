@@ -1,0 +1,35 @@
+# 资产暴露管理的云账号（只读）。用法：
+#   1. 复制为 cloud_accounts.yaml，放在 config.yaml 同一目录（Docker 为 ./config/）
+#   2. chmod 600 cloud_accounts.yaml   权限更宽时系统会拒绝读取
+#   3. 保存后立即生效，不用重启
+# 所有值都可以写成 ${环境变量名}，把密钥放在文件之外。
+# 请为 CSAI 单独创建只读子账号，所需权限见 docs/zh-CN/attack-surface.md。
+accounts:
+  - id: aliyun-prod            # 唯一标识，之后不要改
+    name: 阿里云-生产
+    provider: aliyun           # aliyun | huawei | aws | ucloud
+    access_key_id: ${ALIYUN_ACCESS_KEY_ID}
+    access_key_secret: ${ALIYUN_ACCESS_KEY_SECRET}
+    regions: []                # 留空表示全部区域；填写可加快同步，如 [cn-hangzhou, cn-shanghai]
+
+  - id: huawei-prod
+    name: 华为云-生产
+    provider: huawei
+    access_key_id: ${HUAWEI_ACCESS_KEY_ID}
+    access_key_secret: ${HUAWEI_ACCESS_KEY_SECRET}
+    disabled: true
+
+  - id: aws-prod
+    name: AWS-生产
+    provider: aws
+    access_key_id: ${AWS_ACCESS_KEY_ID}
+    access_key_secret: ${AWS_SECRET_ACCESS_KEY}
+    # session_token: ${AWS_SESSION_TOKEN}   # 仅临时凭证需要
+    disabled: true
+
+  - id: ucloud-prod
+    name: UCloud-生产
+    provider: ucloud
+    access_key_id: ${UCLOUD_PUBLIC_KEY}
+    access_key_secret: ${UCLOUD_PRIVATE_KEY}
+    disabled: true

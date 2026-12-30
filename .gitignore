@@ -12,6 +12,9 @@ chat_uploads/
 config.yaml
 config.local.yaml
 config.yaml.backup
+cloud_accounts.yaml
+asset_sources.yaml
+asset_secret.key
 *.backup
 .env
 .env.*

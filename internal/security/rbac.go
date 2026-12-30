@@ -34,6 +34,12 @@ var PermissionCatalog = map[string]string{
 	"asset:read":           "View managed assets and asset summaries",
 	"asset:write":          "Create, import, and update assets",
 	"asset:delete":         "Delete managed assets",
+
+	"attacksurface:read":    "View asset exposure: exposures, public assets, and scan runs",
+	"attacksurface:write":   "Triage exposures and boundary assets",
+	"attacksurface:execute": "Start and cancel asset exposure scans",
+	"attacksurface:config":  "Manage data sources and the asset exposure scan policy",
+
 	"webshell:read":        "View WebShell connections",
 	"webshell:write":       "Manage and use WebShell connections",
 	"webshell:delete":      "Delete WebShell connections",

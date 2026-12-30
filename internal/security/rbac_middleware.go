@@ -164,6 +164,14 @@ func permissionForRequest(method, fullPath string) string {
 		return crudPermission(method, "knowledge")
 	case strings.HasPrefix(path, "/vulnerabilities"):
 		return crudPermission(method, "vulnerability")
+	case strings.HasPrefix(path, "/attack-surface/connections"):
+		return "attacksurface:config" // reading too: it lists hosts, users and queries
+	case (path == "/attack-surface/policy" || strings.HasPrefix(path, "/attack-surface/accounts") || strings.HasPrefix(path, "/attack-surface/sources")) && isMutationMethod(method):
+		return "attacksurface:config"
+	case strings.HasPrefix(path, "/attack-surface/runs") && isMutationMethod(method):
+		return "attacksurface:execute"
+	case strings.HasPrefix(path, "/attack-surface"):
+		return crudPermission(method, "attacksurface")
 	case path == "/assets/batch-delete", path == "/assets/merge":
 		return "asset:delete"
 	case strings.HasPrefix(path, "/assets"):
@@ -222,6 +230,9 @@ func resourceAllowed(c *gin.Context, db *database.DB) bool {
 	path := strings.TrimPrefix(c.FullPath(), "/api")
 	switch {
 	case path == "/tool-guard" && isMutationMethod(c.Request.Method):
+		return session.Scope == database.RBACScopeAll
+	case strings.HasPrefix(path, "/attack-surface"):
+		// Inventory of the organisation's cloud accounts; rows have no owner.
 		return session.Scope == database.RBACScopeAll
 	case path == "/monitor/stats", path == "/monitor/calls-timeline":
 		// These APIs currently operate on process-global state. Until every MCP

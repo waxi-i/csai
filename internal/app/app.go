@@ -17,6 +17,7 @@ import (
 
 	"csai/internal/agent"
 	"csai/internal/agentruntime"
+	"csai/internal/attacksurface"
 	"csai/internal/audit"
 	"csai/internal/authctx"
 	"csai/internal/c2"
@@ -77,6 +78,7 @@ type App struct {
 	c2Handler          *handler.C2Handler        // C2 REST（与 Manager 生命周期同步）
 	storageHandler     *handler.StorageHandler   // 运行空间占用统计与垃圾清理
 	auditSvc           *audit.Service
+	attackSurface      *attacksurface.Service
 }
 
 // New 创建新应用
@@ -465,6 +467,8 @@ func New(cfg *config.Config, log *logger.Logger, configPath, updateActivation st
 	vulnerabilityHandler := handler.NewVulnerabilityHandler(db, log.Logger)
 	vulnerabilityHandler.SetTaskStateProvider(agentHandler)
 	assetHandler := handler.NewAssetHandler(db, log.Logger)
+	attackSurface := attacksurface.NewService(db, configPath, log.Logger)
+	attackSurfaceHandler := handler.NewAttackSurfaceHandler(db, attackSurface, auditSvc, log.Logger)
 	projectHandler := handler.NewProjectHandler(db, log.Logger)
 	rbacHandler := handler.NewRBACHandler(db, log.Logger)
 	rbacHandler.SetAudit(auditSvc)
@@ -545,7 +549,9 @@ func New(cfg *config.Config, log *logger.Logger, configPath, updateActivation st
 		c2Handler:          c2Handler,
 		storageHandler:     storageHandler,
 		auditSvc:           auditSvc,
+		attackSurface:      attackSurface,
 	}
+	attackSurface.Start()
 	// 飞书/钉钉长连接（无需公网），启用时在后台启动；后续前端应用配置时会通过 RestartRobotConnections 重启
 	app.startRobotConnections()
 	alertCtx, alertCancel := context.WithCancel(context.Background())
@@ -648,6 +654,7 @@ func New(cfg *config.Config, log *logger.Logger, configPath, updateActivation st
 		app, // 传递 App 实例以便动态获取 knowledgeHandler
 		vulnerabilityHandler,
 		assetHandler,
+		attackSurfaceHandler,
 		projectHandler,
 		workflowHandler,
 		webshellHandler,
@@ -832,6 +839,9 @@ func (a *App) shutdown() {
 	if a.agentHandler != nil {
 		a.agentHandler.ShutdownTasks()
 	}
+	if a.attackSurface != nil {
+		a.attackSurface.Close()
+	}
 	if a.alertCancel != nil {
 		a.alertCancel()
 		a.alertCancel = nil
@@ -966,6 +976,7 @@ func setupRoutes(
 	app *App, // 传递 App 实例以便动态获取 knowledgeHandler
 	vulnerabilityHandler *handler.VulnerabilityHandler,
 	assetHandler *handler.AssetHandler,
+	attackSurfaceHandler *handler.AttackSurfaceHandler,
 	projectHandler *handler.ProjectHandler,
 	workflowHandler *handler.WorkflowHandler,
 	webshellHandler *handler.WebShellHandler,
@@ -1110,6 +1121,27 @@ func setupRoutes(
 		protected.POST("/assets/merge", security.RequirePermission("asset:write"), assetHandler.Merge)
 		protected.PUT("/assets/:id", assetHandler.Update)
 		protected.DELETE("/assets/:id", assetHandler.Delete)
+
+		// 资产暴露管理
+		protected.GET("/attack-surface/overview", attackSurfaceHandler.Overview)
+		protected.GET("/attack-surface/paths", attackSurfaceHandler.Paths)
+		protected.GET("/attack-surface/exposures", attackSurfaceHandler.ListExposures)
+		protected.PUT("/attack-surface/exposures/:id", attackSurfaceHandler.UpdateExposure)
+		protected.POST("/attack-surface/exposures/:id/vulnerability", security.RequirePermission("vulnerability:write"), attackSurfaceHandler.ConvertExposure)
+		protected.GET("/attack-surface/assets", attackSurfaceHandler.ListAssets)
+		protected.POST("/attack-surface/assets", attackSurfaceHandler.UpdateAssets)
+		protected.GET("/attack-surface/policy", attackSurfaceHandler.GetPolicy)
+		protected.PUT("/attack-surface/policy", attackSurfaceHandler.SavePolicy)
+		protected.GET("/attack-surface/connections", attackSurfaceHandler.ListConnections)
+		protected.POST("/attack-surface/connections", attackSurfaceHandler.SaveConnection)
+		protected.PUT("/attack-surface/connections/:id", attackSurfaceHandler.SaveConnection)
+		protected.DELETE("/attack-surface/connections/:id", attackSurfaceHandler.DeleteConnection)
+		protected.POST("/attack-surface/accounts/:id/test", attackSurfaceHandler.TestAccount)
+		protected.POST("/attack-surface/sources/:id/test", attackSurfaceHandler.TestSource)
+		protected.DELETE("/attack-surface/accounts/:id", attackSurfaceHandler.PurgeAccount)
+		protected.GET("/attack-surface/runs", attackSurfaceHandler.ListRuns)
+		protected.POST("/attack-surface/runs", attackSurfaceHandler.StartRun)
+		protected.POST("/attack-surface/runs/:id/cancel", attackSurfaceHandler.CancelRun)
 
 		// 批量任务管理
 		protected.POST("/batch-tasks", agentHandler.CreateBatchQueue)

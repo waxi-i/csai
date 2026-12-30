@@ -50,8 +50,9 @@
     <link rel="stylesheet" href="/static/css/mobile.css?v=20261015-project-table-3">
     <link rel="stylesheet" href="/static/css/vulnerability-workspace.css?v=20261113-aligned-overview">
     <link rel="stylesheet" href="/static/css/vulnerability-list.css?v=20261115-timestamps">
+    <link rel="stylesheet" href="/static/css/attack-surface.css?v=20261230-4">
     <link rel="stylesheet" href="/static/css/design-system.css?v=20261115-extra-drawers">
-    <script src="/static/js/router.js?v=20261011-token-settings"></script>
+    <script src="/static/js/router.js?v=20261229-attack-surface"></script>
 </head>
 <body>
     <div id="login-overlay" class="login-overlay" style="display: none;">
@@ -260,7 +261,7 @@
                             <span data-i18n="nav.projects">项目管理</span>
                         </div>
                     </div>
-                    <div class="nav-item nav-item-has-submenu" data-page="assets" data-require-permission-any="asset:read fofa:execute">
+                    <div class="nav-item nav-item-has-submenu" data-page="assets" data-require-permission-any="asset:read attacksurface:read fofa:execute">
                         <div class="nav-item-content" data-title="资产管理" onclick="window.toggleSubmenu('assets')" data-i18n="nav.assets" data-i18n-attr="data-title" data-i18n-skip-text="true">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                 <path d="M3 7l9-4 9 4-9 4-9-4z"></path><path d="M3 12l9 4 9-4"></path><path d="M3 17l9 4 9-4"></path>
@@ -271,6 +272,7 @@
                         <div class="nav-submenu">
                             <div class="nav-submenu-item" data-page="asset-overview" onclick="switchPage('asset-overview')" data-i18n="nav.assetOverview">资产概览</div>
                             <div class="nav-submenu-item" data-page="asset-library" onclick="switchPage('asset-library')" data-i18n="nav.assetLibrary">资产库</div>
+                            <div class="nav-submenu-item" data-page="attack-surface" data-require-permission="attacksurface:read" onclick="switchPage('attack-surface')" data-i18n="nav.attackSurface">资产暴露管理</div>
                             <div class="nav-submenu-item" data-page="info-collect" onclick="switchPage('info-collect')" data-i18n="nav.infoCollect">信息收集</div>
                         </div>
                     </div>
@@ -1952,6 +1954,32 @@
                 </div>
 
                 <!-- 资产库页面 -->
+                <div id="page-attack-surface" class="page asset-page as-page">
+                    <div class="page-header">
+                        <div><h2 data-i18n="attackSurface.title">资产暴露管理</h2></div>
+                        <div class="page-header-actions">
+                            <button class="btn-secondary" type="button" onclick="openSurfaceRuns()" data-i18n="attackSurface.runs">任务记录</button>
+                            <button class="btn-secondary" type="button" onclick="openSurfaceConnections()" data-i18n="attackSurface.connections">数据接入</button>
+                            <button class="btn-secondary" type="button" onclick="openSurfacePolicy()" data-i18n="attackSurface.policy">扫描策略</button>
+                            <button id="as-start" class="btn-primary" data-require-permission="attacksurface:execute" type="button" onclick="startSurfaceRun('full')" data-i18n="attackSurface.start">开始扫描</button>
+                        </div>
+                    </div>
+                    <div class="page-content asset-content">
+                        <div id="as-run-banner" class="as-banner" role="status" aria-live="polite" hidden></div>
+                        <div class="as-tabs" role="tablist">
+                            <button type="button" role="tab" data-as-tab="overview" onclick="switchSurfaceTab('overview')" data-i18n="attackSurface.tabOverview">资产暴露总览</button>
+                            <button type="button" role="tab" data-as-tab="exposures" onclick="switchSurfaceTab('exposures')" data-i18n="attackSurface.tabExposures">攻击风险</button>
+                            <button type="button" role="tab" data-as-tab="assets" onclick="switchSurfaceTab('assets')" data-i18n="attackSurface.tabAssets">边界资产发现</button>
+                        </div>
+                        <div id="as-body"></div>
+                    </div>
+                </div>
+                <div id="as-drawer" class="modal" data-ui-surface="drawer" style="display:none" role="dialog" aria-modal="true" aria-labelledby="as-drawer-title" onclick="if(event.target===this)closeSurfaceDrawer()">
+                    <div class="modal-content">
+                        <div class="modal-header"><h2 id="as-drawer-title"></h2><button type="button" class="modal-close" onclick="closeSurfaceDrawer()" data-i18n="common.close" data-i18n-attr="aria-label" data-i18n-skip-text="true" aria-label="关闭"></button></div>
+                        <div id="as-drawer-body" class="modal-body"></div>
+                    </div>
+                </div>
                 <div id="page-asset-library" class="page asset-page">
                     <div class="page-header">
                         <div><h2 data-i18n="assets.libraryTitle">资产库</h2></div>
@@ -7061,8 +7089,8 @@
     <script src="/static/js/i18n.js"></script>
     <script src="/static/js/theme.js"></script>
     <script src="/static/js/builtin-tools.js"></script>
-    <script src="/static/js/auth.js?v=20261008-password-eye-1"></script>
-    <script src="/static/js/modal.js?v=20261115-extra-drawers"></script>
+    <script src="/static/js/auth.js?v=20261229-attack-surface"></script>
+    <script src="/static/js/modal.js?v=20261229-attack-surface"></script>
     <dialog id="vulnerability-download-dialog" aria-labelledby="vulnerability-download-heading" aria-describedby="vulnerability-download-hint">
         <div class="vulnerability-download-content">
             <h3 id="vulnerability-download-heading" data-i18n="vulnerabilityDownload.title">下载漏洞报告</h3>
@@ -7079,6 +7107,7 @@
     <script src="/static/js/notifications.js"></script>
     <script src="/static/js/info-collect.js?v=20261115-extra-drawers"></script>
     <script src="/static/js/assets.js?v=20260717-7"></script>
+    <script src="/static/js/attack-surface.js?v=20261230-4"></script>
     <script src="/static/js/agents.js"></script>
     <script src="/static/js/dashboard.js?v=20261011-token-settings-cache-only"></script>
     <script src="/static/js/chat-scroll.js?v=20260815-1-20261113-chat-scroll"></script>
@@ -7113,7 +7142,7 @@
     <script src="/static/js/roles.js?v=20261115-ui-drawers"></script>
     <script src="/static/js/rbac.js"></script>
     <script src="/static/js/c2.js?v=20261027-pagination-custom-select"></script>
-    <script src="/static/js/rbac-guards.js?v=20260907-1"></script>
+    <script src="/static/js/rbac-guards.js?v=20261229-1"></script>
     <!-- 移动端交互层：必须最后加载，它包装 window.switchPage 并注入移动端 DOM -->
     <script src="/static/js/mobile-ui.js?v=20261006-9"></script>
 </body>

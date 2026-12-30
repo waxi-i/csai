@@ -64,6 +64,107 @@ CREATE TABLE attack_chain_nodes (
     FOREIGN KEY (tool_execution_id) REFERENCES tool_executions(id) ON DELETE SET NULL
 );
 
+CREATE TABLE attack_surface_assets (
+    id TEXT PRIMARY KEY,
+    dedup_key TEXT NOT NULL UNIQUE,
+    kind TEXT NOT NULL,
+    value TEXT NOT NULL,
+    provider TEXT NOT NULL DEFAULT '',
+    account_id TEXT NOT NULL DEFAULT '',
+    region TEXT NOT NULL DEFAULT '',
+    resource_type TEXT NOT NULL DEFAULT '',
+    resource_id TEXT NOT NULL DEFAULT '',
+    resource_name TEXT NOT NULL DEFAULT '',
+    open_ports_json TEXT NOT NULL DEFAULT '[]',
+    status TEXT NOT NULL DEFAULT 'pending',
+    asset_id TEXT NOT NULL DEFAULT '',
+    present INTEGER NOT NULL DEFAULT 1,
+    first_seen_at DATETIME NOT NULL,
+    last_seen_at DATETIME NOT NULL,
+    last_probed_at DATETIME
+);
+
+CREATE TABLE attack_surface_edges (
+    account_id TEXT NOT NULL,
+    sync_scope TEXT NOT NULL DEFAULT '',
+    from_key TEXT NOT NULL,
+    to_key TEXT NOT NULL,
+    PRIMARY KEY (account_id, from_key, to_key)
+);
+
+CREATE TABLE attack_surface_exposures (
+    id TEXT PRIMARY KEY,
+    dedup_key TEXT NOT NULL UNIQUE,
+    rule_id TEXT NOT NULL,
+    category TEXT NOT NULL,
+    title TEXT NOT NULL,
+    severity TEXT NOT NULL,
+    source TEXT NOT NULL,
+    target TEXT NOT NULL,
+    port INTEGER NOT NULL DEFAULT 0,
+    provider TEXT NOT NULL DEFAULT '',
+    account_id TEXT NOT NULL DEFAULT '',
+    region TEXT NOT NULL DEFAULT '',
+    sync_scope TEXT NOT NULL DEFAULT '',
+    resource_key TEXT NOT NULL DEFAULT '',
+    resource_name TEXT NOT NULL DEFAULT '',
+    evidence TEXT NOT NULL DEFAULT '',
+    recommendation TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL DEFAULT 'open',
+    note TEXT NOT NULL DEFAULT '',
+    asset_id TEXT NOT NULL DEFAULT '',
+    vulnerability_id TEXT NOT NULL DEFAULT '',
+    first_seen_at DATETIME NOT NULL,
+    last_seen_at DATETIME NOT NULL,
+    resolved_at DATETIME,
+    last_run_id TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE attack_surface_connections (
+    id TEXT PRIMARY KEY,
+    config_json TEXT NOT NULL,
+    secret TEXT NOT NULL,
+    created_at DATETIME NOT NULL,
+    updated_at DATETIME NOT NULL
+);
+
+CREATE TABLE attack_surface_policy (
+    id TEXT PRIMARY KEY,
+    config_json TEXT NOT NULL,
+    next_run_at DATETIME,
+    updated_at DATETIME NOT NULL
+);
+
+CREATE TABLE attack_surface_resources (
+    account_id TEXT NOT NULL,
+    resource_key TEXT NOT NULL,
+    sync_scope TEXT NOT NULL,
+    provider TEXT NOT NULL,
+    region TEXT NOT NULL DEFAULT '',
+    resource_type TEXT NOT NULL,
+    resource_id TEXT NOT NULL,
+    name TEXT NOT NULL DEFAULT '',
+    public_ips_json TEXT NOT NULL DEFAULT '[]',
+    domain TEXT NOT NULL DEFAULT '',
+    ports_json TEXT NOT NULL DEFAULT '[]',
+    updated_at DATETIME NOT NULL,
+    PRIMARY KEY (account_id, resource_key)
+);
+
+CREATE TABLE attack_surface_runs (
+    id TEXT PRIMARY KEY,
+    mode TEXT NOT NULL,
+    trigger_type TEXT NOT NULL,
+    triggered_by TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL,
+    stage TEXT NOT NULL DEFAULT '',
+    stats_json TEXT NOT NULL DEFAULT '{}',
+    warnings_json TEXT NOT NULL DEFAULT '[]',
+    error TEXT NOT NULL DEFAULT '',
+    started_at DATETIME NOT NULL,
+    finished_at DATETIME
+);
+
 CREATE TABLE audit_logs (
     id TEXT PRIMARY KEY,
     created_at DATETIME NOT NULL,
@@ -715,6 +816,16 @@ CREATE TABLE workflow_runs (
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (conversation_id) REFERENCES conversations(id) ON DELETE SET NULL
 );
+
+CREATE INDEX idx_attack_surface_assets_status ON attack_surface_assets(status);
+
+CREATE INDEX idx_attack_surface_exposures_asset ON attack_surface_exposures(asset_id);
+
+CREATE INDEX idx_attack_surface_exposures_status ON attack_surface_exposures(status, severity);
+
+CREATE INDEX idx_attack_surface_exposures_vulnerability ON attack_surface_exposures(vulnerability_id);
+
+CREATE INDEX idx_attack_surface_runs_started ON attack_surface_runs(started_at);
 
 CREATE INDEX idx_assets_domain ON assets(domain);
 

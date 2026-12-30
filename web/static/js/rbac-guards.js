@@ -115,6 +115,7 @@
         submitAssetImport: 'asset:write',
         saveAsset: 'asset:write',
         deleteAsset: 'asset:delete',
+        startSurfaceRun: 'attacksurface:execute',
 
         // 任务队列
         showBatchImportModal: 'tasks:write',

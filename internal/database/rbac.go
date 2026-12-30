@@ -232,7 +232,7 @@ func grantSystemRolePermissions(tx *sql.Tx, permissions map[string]string) error
 			}
 		case strings.HasPrefix(key, "rbac:"), strings.HasPrefix(key, "config:"), strings.HasPrefix(key, "terminal:"), strings.HasPrefix(key, "audit:"), strings.HasPrefix(key, "storage:"):
 			continue
-		case key == "mcp:write" || key == "mcp:external:execute":
+		case key == "mcp:write" || key == "mcp:external:execute" || key == "attacksurface:config":
 			continue
 		case key == "roles:write" || key == "roles:delete" ||
 			key == "skills:write" || key == "skills:delete" ||
